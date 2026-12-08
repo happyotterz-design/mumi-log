@@ -259,6 +259,7 @@ select{width:auto;padding-right:28px}
     <button class="tab" data-tab="tobuy">갖고 싶다<span class="n" id="nTobuy"></span></button>
     <button class="tab" data-tab="planbuy">구매 예정<span class="n" id="nPlanbuy"></span></button>
     <button class="tab" data-tab="others">남의 집 머미<span class="n" id="nOthers"></span></button>
+    <button class="tab" data-tab="lent">대여 중<span class="n" id="nLent"></span></button>
     <button class="tab" data-tab="people">사람들<span class="n" id="nPeople"></span></button>
   </div>
 
@@ -406,8 +407,11 @@ $("btnWho").onclick=function(){
 document.querySelectorAll(".tab").forEach(function(t){
   t.onclick=function(){
     document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("on");});
+    var prev=tab;
     t.classList.add("on");tab=t.dataset.tab;
-    $("ownChips").style.display=(tab==="own"||tab==="others")?"flex":"none";
+    $("ownChips").style.display=(tab==="own"||tab==="others"||tab==="lent")?"flex":"none";
+    if(prev!==tab&&(prev==="lent"||tab==="lent")){$("q").value="";filters.q="";}
+    $("q").placeholder=tab==="lent"?"빌려간 사람 이름으로 검색":"제목 · 태그 검색";
     filters.owner="";
     $("toolbar").style.display=tab==="people"?"none":"flex";
     renderAll();};
@@ -425,7 +429,26 @@ function ownerList(){
   });
   return Object.keys(m).sort(function(a,b){return m[b]-m[a];}).map(function(k){return {name:k,n:m[k]};});
 }
+/* 대여 중: 빌려간 사람 이름 목록 (이름 없이 '대여 중'만 적힌 건 '이름 미기재') */
+function borrowersOf(g){
+  var s=String(g.lentTo||"").trim();
+  if(!s)return [];
+  if(s==="대여 중")return ["이름 미기재"];
+  return s.split(",").map(function(x){return x.trim();}).filter(Boolean);
+}
 function renderOwnChips(){
+  if(tab==="lent"){
+    var bm={};
+    tabGames("lent").forEach(function(g){borrowersOf(g).forEach(function(b){bm[b]=(bm[b]||0)+1;});});
+    var bs=Object.keys(bm).sort(function(a,b){return bm[b]-bm[a]||a.localeCompare(b,"ko");});
+    if(!bs.length){$("ownChips").innerHTML="";return;}
+    $("ownChips").innerHTML='<button class="chip'+(filters.owner?"":" on")+'" data-owner="">전체</button>'+
+      bs.map(function(b){return '<button class="chip'+(filters.owner===b?" on":"")+'" data-owner="'+esc(b)+'">🚚 '+esc(b)+' '+bm[b]+'</button>';}).join("");
+    $("ownChips").querySelectorAll("[data-owner]").forEach(function(c){
+      c.onclick=function(){filters.owner=c.dataset.owner;renderOwnChips();renderList();};
+    });
+    return;
+  }
   if(tab!=="own"&&tab!=="others"){$("ownChips").innerHTML="";return;}
   var list=tabGames(tab), m={};
   list.forEach(function(g){ownersOf(g).forEach(function(o){if(tab==="others"&&ME_NAMES.indexOf(o)>=0)return;m[o]=(m[o]||0)+1;});});
@@ -447,6 +470,7 @@ function tabGames(t){
     if(t==="log")return true;
     if(t==="own")return !!g.owned&&isMine(g);
     if(t==="others")return isOthers(g);
+    if(t==="lent")return !!String(g.lentTo||"").trim();
     return g.status===t;});
 }
 function renderCounts(){
@@ -456,6 +480,7 @@ function renderCounts(){
   $("nTobuy").textContent=tabGames("tobuy").length;
   $("nPlanbuy").textContent=tabGames("planbuy").length;
   $("nOthers").textContent=tabGames("others").length;
+  $("nLent").textContent=tabGames("lent").length;
   $("nPeople").textContent=people().length;
 }
 function renderStats(){
@@ -591,6 +616,9 @@ function renderList(){
   if(!loaded){$("list").innerHTML='<div class="empty"><div class="big">🕯️</div>불러오는 중…</div>';return;}
   if(tab==="people"){renderPeople();return;}
   var out=tabGames(tab).slice();
+  if(tab==="lent"&&filters.owner){
+    out=out.filter(function(g){return borrowersOf(g).indexOf(filters.owner)>=0;});
+  }
   if((tab==="own"||tab==="others")&&filters.owner){
     out=filters.owner==="__lent"
       ? out.filter(function(g){return !!g.lentTo;})
@@ -598,7 +626,9 @@ function renderList(){
   }
   if(filters.players){var n=+filters.players;
     out=out.filter(function(g){var mn=g.minP||0,mx=g.maxP||99;return n>=9?mx>=9:(mn<=n&&mx>=n);});}
-  if(filters.q){var q=filters.q.toLowerCase();
+  if(filters.q&&tab==="lent"){var lq=filters.q.toLowerCase();
+    out=out.filter(function(g){return borrowersOf(g).join(" ").toLowerCase().indexOf(lq)>=0;});}
+  else if(filters.q){var q=filters.q.toLowerCase();
     out=out.filter(function(g){
       return (g.title||"").toLowerCase().indexOf(q)>=0
           || (g.tags||[]).join(" ").toLowerCase().indexOf(q)>=0
@@ -617,6 +647,7 @@ function renderList(){
   if(!out.length){
     var msg=data.games.length
       ?(tab==="own"?"보유 중인 작품이 없어. 작품 추가할 때 '소장 중' 체크하면 여기 모여."
+        :tab==="lent"?(filters.q||filters.owner?"그 사람이 빌려간 작품이 없어.":"지금 빌려준 작품이 없어. 작품 수정에서 '🚚 지금 밖에 대여 중' 체크하고 빌려간 사람을 적으면 여기 모여.")
         :tab==="others"?"남의 집 머미가 없어. '소장 중' 체크하고 보유자에 다른 사람 이름을 적으면 여기 모여."
         :tab==="toplay"?"'해보고 싶다'로 표시한 작품이 없어."
         :tab==="tobuy"?"'갖고 싶다'로 표시한 작품이 없어."
