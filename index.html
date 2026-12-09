@@ -546,9 +546,9 @@ function renderPeople(){
   var ps=people();
   $("nPeople").textContent=ps.length;
   var notice='<div class="panel" style="margin:0 0 14px;padding:12px 14px;font-size:12.5px;color:var(--text2);line-height:1.7">'+
-    '👥 후기는 <b>본명</b>으로! 같은 이름으로 쓴 후기끼리 한 사람으로 묶여서 평점·취향이 비교돼. '+
-    '이름을 다르게 쓰면(인형 / 인형이) 다른 사람으로 잡히니까 매번 똑같이 써줘.<br>'+
-    '👆 <b>이름 카드를 누르면 그 사람이 쓴 후기 전체를 볼 수 있어!</b> (스포일러 후기는 가려져 있고, 버튼 눌러야 보여)</div>';
+    '👥 후기는 <b>본명</b>으로 써 주세요. 같은 이름으로 쓴 후기끼리 한 사람으로 묶여서 평점·취향이 비교됩니다. '+
+    '이름을 다르게 쓰면(인형 / 인형이) 다른 사람으로 잡히니 매번 똑같이 써 주세요.<br>'+
+    '👆 <b>이름 카드를 누르면 그 사람이 쓴 후기 전체를 볼 수 있습니다.</b> (스포일러 후기는 가려져 있고, 버튼을 눌러야 보입니다)</div>';
 
   if(!ps.length){
     $("list").innerHTML=notice+'<div class="empty"><div class="big">👥</div>아직 후기가 없어. 후기를 이름 달고 남기면 여기서 서로 비교돼!</div>';
@@ -623,7 +623,7 @@ function renderPeople(){
   }
 
   $("list").innerHTML=html;
-  $("list").querySelectorAll("[data-person]").forEach(function(c){c.onclick=function(){openPerson(c.dataset.person);};});
+  $("list").querySelectorAll("[data-person]").forEach(function(c){c.onclick=function(){modalBack=[];openPerson(c.dataset.person);$("overlay").scrollTop=0;};});
   $("cmpA").onchange=function(){cmpA=this.value;renderPeople();};
   $("cmpB").onchange=function(){cmpB=this.value;renderPeople();};
 }
@@ -710,7 +710,18 @@ $("list").onclick=function(e){var c=e.target.closest("[data-open]");if(c)openGam
 
 /* ---------- modal ---------- */
 function openModal(html){$("modal").innerHTML=html;$("overlay").classList.add("open");document.body.style.overflow="hidden";}
-function closeModal(){$("overlay").classList.remove("open");document.body.style.overflow="";openGameId=null;editingReview=null;}
+/* 리뷰어 → 사람 후기 → 작품 순서로 들어갔을 때, 닫으면 보던 후기 창으로 돌아가기 */
+var modalBack=[];
+function personState(name){
+  return {name:name,scroll:$("overlay").scrollTop,
+    open:[].slice.call($("modal").querySelectorAll(".oth-btn.on")).map(function(b){return b.dataset.oth;})};
+}
+function closeModal(){
+  if(modalBack.length){
+    var b=modalBack.pop();openGameId=null;editingReview=null;
+    openPerson(b.name,b);return;
+  }
+  $("overlay").classList.remove("open");document.body.style.overflow="";openGameId=null;editingReview=null;}
 $("overlay").onclick=function(e){if(e.target===$("overlay")||e.target.closest("[data-close]"))closeModal();};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
 
@@ -906,7 +917,7 @@ function openGameForm(g){
     call("saveGame",obj).then(function(d){
       apply(d);
       var found=d.games.filter(function(x){return x.title===t;})[0];
-      closeModal(); if(found) openGame(found.id); toast("저장했어!");
+      if(found) openGame(found.id); else closeModal(); toast("저장했어!");
     }).catch(function(e){self.disabled=false;self.textContent="저장";fail(e);});
   };
   if($("gDel"))$("gDel").onclick=function(){
@@ -921,7 +932,7 @@ $("btnAdd").onclick=function(){if(!loaded){toast("아직 불러오는 중이야!
 /* ---------- detail ---------- */
 /* ---------- 사람별 후기 모아보기 ---------- */
 var personSort="recent";
-function openPerson(name){
+function openPerson(name,restore){
   var rs=data.reviews.filter(function(r){return String(r.nick||"").trim()===name;});
   rs.sort(function(a,b){
     if(personSort==="high")return (b.rating||0)-(a.rating||0)||(b.createdAt||0)-(a.createdAt||0);
@@ -958,7 +969,7 @@ function openPerson(name){
   openModal('<div class="head"><h2 class="serif">'+esc(name)+'의 후기</h2><button class="ghost icon" data-close>✕</button></div>'+
     '<div class="body">'+
       '<div class="psum">후기 '+rs.length+'개'+(avg?' · 평균 ★'+avg.toFixed(2):"")+(spoN?' · 🤫 스포 후기 '+spoN+'개는 가려져 있어':"")+'</div>'+
-      '<div class="psum" style="color:var(--text3);font-size:12px">작품 제목을 누르면 작품 페이지로, \'다른 사람 후기 보기\'를 누르면 같은 작품의 다른 사람 평점이 바로 아래에 열려.</div>'+
+      '<div class="psum" style="color:var(--text3);font-size:12px">작품 제목을 누르면 작품 페이지로 갑니다(닫으면 이 화면으로 돌아옵니다). \'다른 사람 후기 보기\'를 누르면 같은 작품의 다른 사람 평점이 바로 아래에 열립니다.</div>'+
       '<div class="field" style="max-width:200px"><select id="pSort">'+
         [["recent","최근 쓴 순"],["high","별점 높은 순"],["low","별점 낮은 순"],["title","제목순"]].map(function(o){
           return '<option value="'+o[0]+'"'+(personSort===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("")+
@@ -974,7 +985,7 @@ function openPerson(name){
     '</div>');
   $("pSort").onchange=function(){personSort=this.value;openPerson(name);};
   $("modal").querySelectorAll("[data-game]").forEach(function(a){
-    a.onclick=function(){if(gameById(a.dataset.game))openGame(a.dataset.game);};
+    a.onclick=function(){if(gameById(a.dataset.game)){modalBack.push(personState(name));openGame(a.dataset.game);}};
   });
   $("modal").querySelectorAll("[data-oth]").forEach(function(b){
     b.onclick=function(){
@@ -984,7 +995,7 @@ function openPerson(name){
     };
   });
   $("modal").querySelectorAll("[data-pname]").forEach(function(a){
-    a.onclick=function(){if(a.dataset.pname)openPerson(a.dataset.pname);};
+    a.onclick=function(){if(a.dataset.pname){modalBack.push(personState(name));openPerson(a.dataset.pname);$("overlay").scrollTop=0;}};
   });
   $("modal").querySelectorAll("[data-spo]").forEach(function(el){
     el.querySelector("button").onclick=function(){
@@ -993,8 +1004,12 @@ function openPerson(name){
       var t=$("spotxt-"+el.dataset.spo); if(t) t.style.display="block";
     };
   });
+  if(restore){
+    (restore.open||[]).forEach(function(id){var b=$("modal").querySelector('[data-oth="'+id+'"]');if(b)b.click();});
+    $("overlay").scrollTop=restore.scroll||0;
+  }
 }
-function openGame(id){openGameId=id;editingReview=null;renderModalGame();
+function openGame(id){openGameId=id;editingReview=null;renderModalGame();$("overlay").scrollTop=0;
   $("overlay").classList.add("open");document.body.style.overflow="hidden";}
 
 function renderModalGame(){
@@ -1010,7 +1025,8 @@ function renderModalGame(){
     (g.status==="toplay"?' <span class="badge toplay">해보고싶다</span>':"")+
     (g.status==="tobuy"?' <span class="badge tobuy">갖고싶다</span>':"")+
     (g.status==="planbuy"?' <span class="badge planbuy">'+esc(delivLabel(g))+'</span>':"")+
-  '</h2><button class="ghost icon" id="gEdit" title="작품 정보 수정">✎</button><button class="ghost icon" data-close>✕</button></div>'+
+  '</h2>'+(modalBack.length?'<button class="ghost" data-close style="font-size:12.5px;padding:6px 10px;white-space:nowrap">← '+esc(modalBack[modalBack.length-1].name)+' 후기</button>':"")+
+  '<button class="ghost icon" id="gEdit" title="작품 정보 수정">✎</button><button class="ghost icon" data-close>✕</button></div>'+
   '<div class="body">'+
     (g.image?'<img class="cover" src="'+esc(g.image)+'" alt="" onerror="this.style.display=\'none\'">':"")+
     '<div class="infobar">'+
