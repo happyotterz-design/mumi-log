@@ -243,7 +243,10 @@ select{width:auto;padding-right:28px}
 .recruit-h{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px;letter-spacing:.02em}
 .recruit-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px dashed var(--line)}
 .recruit-h+.recruit-row{border-top:none;padding-top:2px}
-.recruit-row .nm{font-family:"Gowun Batang",serif;font-weight:700;font-size:15.5px;color:var(--text);text-decoration:none;flex:1;min-width:150px}
+.recruit-row .nmw{flex:1;min-width:170px}
+.recruit-row .nm{font-family:"Gowun Batang",serif;font-weight:700;font-size:15.5px;color:var(--text);text-decoration:none}
+.recruit-row .note{font-size:12.5px;color:var(--text2);margin-top:3px;line-height:1.5}
+.recruit-row .note:empty{display:none}
 .recruit-row .nm:hover{color:var(--accent);text-decoration:underline}
 .rstat{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;border-radius:999px;padding:5px 12px;text-decoration:none;white-space:nowrap}
 .rstat.open{background:#2f8a4e;color:#fff;box-shadow:0 0 0 0 rgba(47,138,78,.5);animation:rpulse 1.8s infinite}
@@ -477,10 +480,12 @@ function renderRecruit(){
   $("recruit").innerHTML='<div class="recruit-h">🙋 머미 모집판</div>'+RECRUIT_BOARDS.map(function(b){
     var open=st[b.key]==="open";
     return '<div class="recruit-row">'+
-      '<a class="nm" href="'+b.url+'" target="_blank" rel="noopener">'+b.name+' <span style="font-size:12px;color:var(--text3);font-family:inherit;font-weight:400">'+b.sub+' →</span></a>'+
+      '<div class="nmw"><a class="nm" href="'+b.url+'" target="_blank" rel="noopener">'+b.name+' <span style="font-size:12px;color:var(--text3);font-family:inherit;font-weight:400">'+b.sub+' →</span></a>'+
+        '<div class="note">'+esc(st[b.key+"_note"]||"")+'</div></div>'+
       (open?'<a class="rstat open" href="'+b.url+'" target="_blank" rel="noopener">모집 중 · 신청하기</a>'
            :'<span class="rstat closed">모집 완료</span>')+
-      (me?'<button class="rtoggle" data-rkey="'+b.key+'" data-rto="'+(open?"closed":"open")+'">'+(open?"완료로 바꾸기":"모집 중으로 바꾸기")+'</button>':"")+
+      (me?'<button class="rtoggle" data-rkey="'+b.key+'" data-rto="'+(open?"closed":"open")+'">'+(open?"완료로 바꾸기":"모집 중으로 바꾸기")+'</button>'+
+          '<button class="rtoggle" data-rnote="'+b.key+'_note">설명 수정</button>':"")+
     '</div>';
   }).join("");
   $("recruit").querySelectorAll("[data-rkey]").forEach(function(btn){
@@ -488,6 +493,17 @@ function renderRecruit(){
       btn.disabled=true;btn.textContent="바꾸는 중…";
       call("setSetting",{key:btn.dataset.rkey,value:btn.dataset.rto})
         .then(function(d){apply(d);toast(btn.dataset.rto==="open"?"모집 중으로 바꿨어!":"모집 완료로 바꿨어!");})
+        .catch(function(e){btn.disabled=false;fail(e);});
+    };
+  });
+  $("recruit").querySelectorAll("[data-rnote]").forEach(function(btn){
+    btn.onclick=function(){
+      var cur=st[btn.dataset.rnote]||"";
+      var v=prompt("모집판 옆에 보일 설명 (예: 12/19 게임 모집 완료)\n비우면 설명이 안 보여요.",cur);
+      if(v===null)return;
+      btn.disabled=true;btn.textContent="저장 중…";
+      call("setSetting",{key:btn.dataset.rnote,value:v.trim()})
+        .then(function(d){apply(d);toast("설명 바꿨어!");})
         .catch(function(e){btn.disabled=false;fail(e);});
     };
   });
