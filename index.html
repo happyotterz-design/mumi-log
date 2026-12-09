@@ -221,6 +221,18 @@ select{width:auto;padding-right:28px}
 .argnote-go{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;font-size:14px;
   border-radius:10px;padding:8px 14px}
 .argnote-go:hover{filter:brightness(1.08)}
+.recruit{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;margin:0 0 16px;box-shadow:var(--shadow);word-break:keep-all}
+.recruit-h{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px;letter-spacing:.02em}
+.recruit-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px dashed var(--line)}
+.recruit-h+.recruit-row{border-top:none;padding-top:2px}
+.recruit-row .nm{font-family:"Gowun Batang",serif;font-weight:700;font-size:15.5px;color:var(--text);text-decoration:none;flex:1;min-width:150px}
+.recruit-row .nm:hover{color:var(--accent);text-decoration:underline}
+.rstat{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;border-radius:999px;padding:5px 12px;text-decoration:none;white-space:nowrap}
+.rstat.open{background:#2f8a4e;color:#fff;box-shadow:0 0 0 0 rgba(47,138,78,.5);animation:rpulse 1.8s infinite}
+.rstat.open::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff}
+.rstat.closed{background:var(--surface2);color:var(--text3);border:1px solid var(--line2)}
+@keyframes rpulse{0%{box-shadow:0 0 0 0 rgba(47,138,78,.45)}70%{box-shadow:0 0 0 8px rgba(47,138,78,0)}100%{box-shadow:0 0 0 0 rgba(47,138,78,0)}}
+.rtoggle{font-size:11.5px;padding:4px 9px;border-radius:8px;background:transparent;color:var(--text3)}
 .argnote-x{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;border-radius:8px;background:transparent;color:var(--text3)}
 .argnote.mini{padding:10px 14px}
 .argnote.mini h2,.argnote.mini .argnote-sum,.argnote.mini .argnote-rec,.argnote.mini .argnote-go{display:none}
@@ -264,6 +276,9 @@ select{width:auto;padding-right:28px}
     <p class="argnote-rec">단서를 모으고, 수상한 점을 짚고, 퍼즐을 맞추는 머미의 재미 그대로입니다. 혼자서도, 친구와 단서를 비교하면서도 즐길 수 있고 시간제한도 없습니다. 처음이라면 커뮤니티 공지의 <b>튜토리얼</b>(Ctrl+F, 드래그로 숨은 글씨 찾기 등)부터 보고 시작하는 것 추천!</p>
     <a class="argnote-go" href="https://intoverso.com/" target="_blank" rel="noopener">이면세계 바로가기 →</a>
   </section>
+
+  <!-- 머미 모집판 바로가기 (모집 중/완료 상태는 구글 시트 settings 시트에 저장) -->
+  <section class="recruit" id="recruit" aria-label="머미 모집판"></section>
 
 
   <div class="tabs" id="tabs">
@@ -401,7 +416,7 @@ function extAvg(g){var a=[];if(g.extMml)a.push(g.extMml);if(g.extMdms)a.push(g.e
   document.documentElement.setAttribute("data-theme",next);ls("mumi_theme",next);};})();
 
 /* ---------- name ---------- */
-function renderName(){$("whoName").textContent=myName||"이름없음";}
+function renderName(){$("whoName").textContent=myName||"이름없음";if(loaded)renderRecruit();}
 $("btnWho").onclick=function(){
   openModal('<div class="head"><h2 class="serif">여기서 내 이름</h2><button class="ghost icon" data-close>✕</button></div>'+
   '<div class="body"><div class="field"><label>후기에 기본으로 들어갈 이름</label>'+
@@ -433,7 +448,33 @@ document.querySelectorAll(".tab").forEach(function(t){
 $("btnRefresh").onclick=function(){toast("새로고침 중…");load();};
 
 /* ---------- render ---------- */
-function renderAll(){renderCounts();renderStats();renderOwnChips();renderList();}
+/* ---------- 머미 모집판 바로가기 ---------- */
+var RECRUIT_BOARDS=[
+  {key:"recruit_board",name:"🗓️ 머미 모집판",sub:"주말 머미",url:"https://happyotterz-design.github.io/mumi-log/board/"},
+  {key:"recruit_sudo",name:"🏫 수도여고 방과후 머미",sub:"방과후 모집판",url:"https://happyotterz-design.github.io/mumi-log/sudo/"}
+];
+function isMeNow(){return ME_NAMES.indexOf(String(myName||"").trim())>=0;}
+function renderRecruit(){
+  var st=(data&&data.settings)||{}, me=isMeNow();
+  $("recruit").innerHTML='<div class="recruit-h">🙋 머미 모집판</div>'+RECRUIT_BOARDS.map(function(b){
+    var open=st[b.key]==="open";
+    return '<div class="recruit-row">'+
+      '<a class="nm" href="'+b.url+'" target="_blank" rel="noopener">'+b.name+' <span style="font-size:12px;color:var(--text3);font-family:inherit;font-weight:400">'+b.sub+' →</span></a>'+
+      (open?'<a class="rstat open" href="'+b.url+'" target="_blank" rel="noopener">모집 중 · 신청하기</a>'
+           :'<span class="rstat closed">모집 완료</span>')+
+      (me?'<button class="rtoggle" data-rkey="'+b.key+'" data-rto="'+(open?"closed":"open")+'">'+(open?"완료로 바꾸기":"모집 중으로 바꾸기")+'</button>':"")+
+    '</div>';
+  }).join("");
+  $("recruit").querySelectorAll("[data-rkey]").forEach(function(btn){
+    btn.onclick=function(){
+      btn.disabled=true;btn.textContent="바꾸는 중…";
+      call("setSetting",{key:btn.dataset.rkey,value:btn.dataset.rto})
+        .then(function(d){apply(d);toast(btn.dataset.rto==="open"?"모집 중으로 바꿨어!":"모집 완료로 바꿨어!");})
+        .catch(function(e){btn.disabled=false;fail(e);});
+    };
+  });
+}
+function renderAll(){renderRecruit();renderCounts();renderStats();renderOwnChips();renderList();}
 
 function ownerList(){
   var m={};
