@@ -539,7 +539,8 @@ function renderPeople(){
   $("nPeople").textContent=ps.length;
   var notice='<div class="panel" style="margin:0 0 14px;padding:12px 14px;font-size:12.5px;color:var(--text2);line-height:1.7">'+
     '👥 후기는 <b>본명</b>으로! 같은 이름으로 쓴 후기끼리 한 사람으로 묶여서 평점·취향이 비교돼. '+
-    '이름을 다르게 쓰면(인형 / 인형이) 다른 사람으로 잡히니까 매번 똑같이 써줘.</div>';
+    '이름을 다르게 쓰면(인형 / 인형이) 다른 사람으로 잡히니까 매번 똑같이 써줘.<br>'+
+    '👆 <b>이름 카드를 누르면 그 사람이 쓴 후기 전체를 볼 수 있어!</b> (스포일러 후기는 가려져 있고, 버튼 눌러야 보여)</div>';
 
   if(!ps.length){
     $("list").innerHTML=notice+'<div class="empty"><div class="big">👥</div>아직 후기가 없어. 후기를 이름 달고 남기면 여기서 서로 비교돼!</div>';
