@@ -178,6 +178,23 @@ select{width:auto;padding-right:28px}
 .pcard[data-person]{cursor:pointer;transition:transform .12s,border-color .12s}
 .pcard[data-person]:hover{border-color:var(--accent);transform:translateY(-1px)}
 .pcard .more{font-size:11.5px;color:var(--accent);margin-top:6px}
+.pcard{display:flex;flex-direction:column}
+.pcard .more{margin-top:auto;padding-top:8px}
+.pmeta{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:11.5px;color:var(--text3);line-height:1.5}
+.pmeta b{color:var(--text2);font-weight:600}
+.pbw{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.pb{display:grid;grid-template-columns:auto auto 1fr;align-items:baseline;gap:6px;padding:7px 9px;border-radius:10px;font-size:12px;line-height:1.4}
+.pb .lb{font-size:10.5px;font-weight:700;letter-spacing:.04em}
+.pb .sc{font-weight:700;white-space:nowrap}
+.pb .tt{grid-column:1/-1;color:var(--text);font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.pb.best{background:rgba(176,125,26,.12);border:1px solid rgba(176,125,26,.35)}
+.pb.best .lb,.pb.best .sc{color:var(--gold)}
+.pb.worst{background:var(--surface2);border:1px solid var(--line)}
+.glink{cursor:pointer;color:inherit;text-decoration:none;border-bottom:1px dotted var(--line2)}
+.glink:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.pb .tt.glink{border-bottom:none}
+.pb .tt.glink:hover{text-decoration:underline}
+.pb.worst .lb,.pb.worst .sc{color:var(--text3)}
 .rv .gt{font-family:"Gowun Batang",serif;font-size:15px;font-weight:700;color:var(--text);cursor:pointer;text-decoration:none}
 .rv .gt:hover{color:var(--accent);text-decoration:underline}
 .psum{font-size:13px;color:var(--text2);margin:0 0 4px;line-height:1.7}
@@ -601,10 +618,13 @@ function renderPeople(){
       '<div class="nm">'+esc(p.name)+'</div>'+
       '<div class="big">'+(p.avg?p.avg.toFixed(2):"–")+'<span style="font-size:12px;color:var(--text3);font-weight:400"> / 5</span></div>'+
       starsHTML(p.avg,"sm")+
-      '<div class="sub">후기 '+p.n+'개'+(p.davg?' · 체감 난이도 평균 '+p.davg.toFixed(1):"")+
-        (p.best?'<br>최고 ★'+p.best.rating.toFixed(1)+' '+esc(titleOf(p.best.gameId)):"")+
-        (p.worst&&p.cnt>1?'<br>최저 ★'+p.worst.rating.toFixed(1)+' '+esc(titleOf(p.worst.gameId)):"")+
-      '</div><div class="more">후기 전체 보기 →</div></div>';
+      '<div class="pmeta"><span>후기 <b>'+p.n+'</b>개</span>'+
+        '<span>체감 난이도 <b>'+(p.davg?p.davg.toFixed(1):"–")+'</b></span></div>'+
+      ((p.best||(p.worst&&p.cnt>1))?'<div class="pbw">'+
+        (p.best?'<div class="pb best"><span class="lb">최고</span><span class="sc">★'+p.best.rating.toFixed(1)+'</span><a class="tt glink" data-g="'+esc(p.best.gameId)+'">'+esc(titleOf(p.best.gameId))+'</a></div>':"")+
+        (p.worst&&p.cnt>1?'<div class="pb worst"><span class="lb">최저</span><span class="sc">★'+p.worst.rating.toFixed(1)+'</span><a class="tt glink" data-g="'+esc(p.worst.gameId)+'">'+esc(titleOf(p.worst.gameId))+'</a></div>':"")+
+      '</div>':"")+
+      '<div class="more">후기 전체 보기 →</div></div>';
   }).join("")+'</div>';
 
   /* --- 1:1 비교 --- */
@@ -633,11 +653,11 @@ function renderPeople(){
     html+='<div class="matchbar"><span class="pct">'+match+'%</span>'+
       '<span class="lb">취향 궁합 · 같이 평가한 작품 '+rows.length+'개 · 평균 차이 '+avgD.toFixed(2)+'점</span></div>'+
       (bothLove.length?'<div style="font-size:12.5px;color:var(--text2);margin-bottom:12px">💛 둘 다 좋아한 작품: '+
-        bothLove.map(function(r){return esc(r.title);}).join(", ")+'</div>':"")+
+        bothLove.map(function(r){return '<a class="glink" data-g="'+esc(r.id)+'">'+esc(r.title)+'</a>';}).join(", ")+'</div>':"")+
       '<div class="scrollx"><table class="tbl"><tr><th>작품</th><th>'+esc(cmpA)+'</th><th>'+esc(cmpB)+'</th><th>차이</th></tr>'+
       rows.map(function(r){
         var cls=r.d>=2?"d2":(r.d<=0.5?"d0":"");
-        return '<tr><td class="t">'+esc(r.title)+'</td>'+
+        return '<tr><td class="t"><a class="glink" data-g="'+esc(r.id)+'">'+esc(r.title)+'</a></td>'+
           '<td class="'+(r.a>r.b?"hi":"")+'">'+r.a.toFixed(1)+'</td>'+
           '<td class="'+(r.b>r.a?"hi":"")+'">'+r.b.toFixed(1)+'</td>'+
           '<td class="'+cls+'">'+(r.d?r.d.toFixed(1):"일치")+'</td></tr>';
@@ -665,6 +685,9 @@ function renderPeople(){
 
   $("list").innerHTML=html;
   $("list").querySelectorAll("[data-person]").forEach(function(c){c.onclick=function(){modalBack=[];openPerson(c.dataset.person);$("overlay").scrollTop=0;};});
+  $("list").querySelectorAll("[data-g]").forEach(function(a){
+    a.onclick=function(e){e.stopPropagation();if(gameById(a.dataset.g)){modalBack=[];openGame(a.dataset.g);}};
+  });
   $("cmpA").onchange=function(){cmpA=this.value;renderPeople();};
   $("cmpB").onchange=function(){cmpB=this.value;renderPeople();};
 }
