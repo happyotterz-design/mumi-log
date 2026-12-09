@@ -692,7 +692,7 @@ function renderPeople(){
       rated.map(function(g){
         var vals=all.map(function(p){return p.r[g.id];});
         var mx=Math.max.apply(null,vals.filter(function(v){return v!==undefined;}).concat([0]));
-        return '<tr><td class="t">'+esc(g.title)+'</td>'+
+        return '<tr><td class="t"><a class="glink" data-g="'+esc(g.id)+'">'+esc(g.title)+'</a></td>'+
           vals.map(function(v){
             return '<td class="'+(v===undefined?"lo":(v===mx?"hi":""))+'">'+(v===undefined?"–":v.toFixed(1))+'</td>';
           }).join("")+
