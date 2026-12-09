@@ -181,6 +181,14 @@ select{width:auto;padding-right:28px}
 .rv .gt{font-family:"Gowun Batang",serif;font-size:15px;font-weight:700;color:var(--text);cursor:pointer;text-decoration:none}
 .rv .gt:hover{color:var(--accent);text-decoration:underline}
 .psum{font-size:13px;color:var(--text2);margin:0 0 4px;line-height:1.7}
+.oth-btn{margin-top:8px;font-size:12.5px;padding:5px 11px;border-radius:999px;background:var(--surface2);color:var(--text2)}
+.oth-btn .arr{display:inline-block;transition:transform .15s}
+.oth-btn.on .arr{transform:rotate(180deg)}
+.oth{margin:8px 0 0 4px;padding:2px 0 2px 12px;border-left:3px solid var(--line2)}
+.oth .rv{padding:9px 0}
+.oth-none{margin-top:6px;font-size:12px;color:var(--text3)}
+.plink{cursor:pointer;text-decoration:none;color:var(--text)}
+.plink:hover{color:var(--accent);text-decoration:underline}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:14px;box-shadow:var(--shadow)}
 .panel h4{font-family:"Gowun Batang",serif;font-size:16px;margin:0 0 12px}
 .vs{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
@@ -924,29 +932,59 @@ function openPerson(name){
   var rated=rs.filter(function(r){return r.rating>0;});
   var avg=rated.length?rated.reduce(function(s,r){return s+r.rating;},0)/rated.length:0;
   var spoN=rs.filter(function(r){return r.text&&r.spoiler;}).length;
+  var k=0;
+  /* 후기 본문 (스포는 버튼 눌러야 보임) — 같은 후기가 여러 번 나와도 안 겹치게 번호를 따로 붙임 */
+  function bodyHTML(r){
+    if(!r.text)return "";
+    if(!r.spoiler)return '<div class="txt">'+esc(r.text)+'</div>';
+    var key="p"+(k++);
+    return '<div class="spo" data-spo="'+key+'"><span>🤫 스포일러가 들어 있는 후기야</span><button type="button">내용 보기</button></div>'+
+      '<div class="txt" id="spotxt-'+key+'" style="display:none">'+esc(r.text)+'</div>';
+  }
+  function othersHTML(r){
+    var os=rvOf(r.gameId).filter(function(o){return String(o.nick||"").trim()!==name;})
+      .sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
+    if(!os.length)return '<div class="oth-none">이 작품엔 아직 다른 사람 후기가 없어.</div>';
+    var av=avgOf(r.gameId);
+    return '<button type="button" class="oth-btn" data-oth="'+r.id+'">👥 다른 사람 후기 '+os.length+'개 보기'+
+        (av?' · 전체 평균 ★'+av.toFixed(1):"")+' <span class="arr">▾</span></button>'+
+      '<div class="oth" id="oth-'+r.id+'" style="display:none">'+os.map(function(o){
+        return '<div class="rv"><div class="top">'+starsHTML(o.rating,"sm")+
+          '<a class="nick plink" data-pname="'+esc(String(o.nick||"").trim())+'">'+esc(o.nick||"익명")+'</a>'+
+          (o.difficulty?'<span class="tag">난이도 '+o.difficulty+'</span>':"")+
+          '<span class="act">'+fmtDate(o.createdAt)+'</span></div>'+bodyHTML(o)+'</div>';
+      }).join("")+'</div>';
+  }
   openModal('<div class="head"><h2 class="serif">'+esc(name)+'의 후기</h2><button class="ghost icon" data-close>✕</button></div>'+
     '<div class="body">'+
       '<div class="psum">후기 '+rs.length+'개'+(avg?' · 평균 ★'+avg.toFixed(2):"")+(spoN?' · 🤫 스포 후기 '+spoN+'개는 가려져 있어':"")+'</div>'+
+      '<div class="psum" style="color:var(--text3);font-size:12px">작품 제목을 누르면 작품 페이지로, \'다른 사람 후기 보기\'를 누르면 같은 작품의 다른 사람 평점이 바로 아래에 열려.</div>'+
       '<div class="field" style="max-width:200px"><select id="pSort">'+
         [["recent","최근 쓴 순"],["high","별점 높은 순"],["low","별점 낮은 순"],["title","제목순"]].map(function(o){
           return '<option value="'+o[0]+'"'+(personSort===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("")+
       '</select></div>'+
       (rs.length?rs.map(function(r){
         return '<div class="rv"><div class="top">'+
-          '<a class="gt" data-game="'+esc(r.gameId)+'">'+esc(titleOf(r.gameId)||"(지워진 작품)")+'</a>'+
+          '<a class="gt" data-game="'+esc(r.gameId)+'">'+esc(titleOf(r.gameId))+'</a>'+
           starsHTML(r.rating,"sm")+
           (r.difficulty?'<span class="tag">난이도 '+r.difficulty+'</span>':"")+
           '<span class="act">'+fmtDate(r.createdAt)+'</span></div>'+
-          (r.text?(r.spoiler
-            ?'<div class="spo" data-spo="'+r.id+'"><span>🤫 스포일러가 들어 있는 후기야</span>'+
-               '<button type="button">내용 보기</button></div>'+
-             '<div class="txt" id="spotxt-'+r.id+'" style="display:none">'+esc(r.text)+'</div>'
-            :'<div class="txt">'+esc(r.text)+'</div>'):"")+'</div>';
+          bodyHTML(r)+othersHTML(r)+'</div>';
       }).join(""):'<div style="color:var(--text3);font-size:13px;padding:6px 0">후기가 없어.</div>')+
     '</div>');
   $("pSort").onchange=function(){personSort=this.value;openPerson(name);};
   $("modal").querySelectorAll("[data-game]").forEach(function(a){
     a.onclick=function(){if(gameById(a.dataset.game))openGame(a.dataset.game);};
+  });
+  $("modal").querySelectorAll("[data-oth]").forEach(function(b){
+    b.onclick=function(){
+      var box=$("oth-"+b.dataset.oth), open=box.style.display==="none";
+      box.style.display=open?"block":"none";
+      b.classList.toggle("on",open);
+    };
+  });
+  $("modal").querySelectorAll("[data-pname]").forEach(function(a){
+    a.onclick=function(){if(a.dataset.pname)openPerson(a.dataset.pname);};
   });
   $("modal").querySelectorAll("[data-spo]").forEach(function(el){
     el.querySelector("button").onclick=function(){
