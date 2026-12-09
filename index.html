@@ -636,7 +636,7 @@ function renderPeople(){
       '<div class="big">'+(p.avg?p.avg.toFixed(2):"–")+'<span style="font-size:12px;color:var(--text3);font-weight:400"> / 5</span></div>'+
       starsHTML(p.avg,"sm")+
       '<div class="pmeta"><span>후기 <b>'+p.n+'</b>개</span>'+
-        '<span>체감 난이도 <b>'+(p.davg?p.davg.toFixed(1):"–")+'</b></span></div>'+
+        '<span>평균 체감 난이도 <b>'+(p.davg?p.davg.toFixed(1):"–")+'</b></span></div>'+
       ((p.best||(p.worst&&p.cnt>1))?'<div class="pbw">'+
         (p.best?'<div class="pb best"><span class="lb">최고</span><span class="sc">★'+p.best.rating.toFixed(1)+'</span><a class="tt glink" data-g="'+esc(p.best.gameId)+'">'+esc(titleOf(p.best.gameId))+'</a></div>':"")+
         (p.worst&&p.cnt>1?'<div class="pb worst"><span class="lb">최저</span><span class="sc">★'+p.worst.rating.toFixed(1)+'</span><a class="tt glink" data-g="'+esc(p.worst.gameId)+'">'+esc(titleOf(p.worst.gameId))+'</a></div>':"")+
