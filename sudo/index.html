@@ -268,11 +268,34 @@ ol.names .tag.bk{border-style:dashed}
 .pcard .pr .na{opacity:.8}
 .pcard .vn{font-size:11.5px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
 .picks .ph p b{color:var(--ink)}
-.logpop{position:fixed;inset:0;z-index:50;background:rgba(15,12,10,.55);display:flex;align-items:center;justify-content:center;padding:12px}
-.logpop .lpin{position:relative;width:min(760px,100%);height:min(92vh,980px)}
-.logpop iframe{position:relative;width:100%;height:100%;border:0;background:transparent;color-scheme:normal}
-.logpop .lpload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
-.logpop .lpx{position:absolute;top:-6px;right:-6px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:var(--ink);color:var(--paper);font-size:15px;cursor:pointer}
+.gpop{position:fixed;inset:0;z-index:50;background:rgba(15,12,10,.55);display:flex;align-items:center;justify-content:center;padding:12px}
+.gbox{position:relative;width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--paper);border-radius:14px;padding:20px 20px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.gbox .gx{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:var(--bg);color:var(--muted);font-size:15px;cursor:pointer}
+.gbox .ghead{display:flex;gap:16px;align-items:flex-start}
+.gbox .ghead img{width:120px;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:var(--accent-soft);flex:none}
+.gbox .gtt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding-right:28px}
+.gbox h3{margin:0;font-family:var(--display);font-size:22px;line-height:1.3}
+.gbox .gtt>p{margin:0;font-size:13px;color:var(--muted)}
+.gbox .pv{display:flex;flex-wrap:wrap;gap:6px}
+.gbox .vb{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--muted)}
+.gbox .vb.want.on{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.gbox .vb.played.on{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.gbox .vn{font-size:12px;color:var(--muted)}
+.gbox .gstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
+.gbox .gs{background:var(--bg);border-radius:10px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.gbox .gs span{font-size:12px;color:var(--muted)}
+.gbox .gs b{font-family:var(--display);font-size:22px}
+.gbox .gs a{font-size:12px;color:var(--stop);text-decoration:none}
+.gbox .gs i{height:18px}
+.gbox h4{margin:14px 0 6px;font-size:13px;color:var(--muted);font-weight:600}
+.gbox .grv{border-top:1px solid var(--line);padding:9px 0}
+.gbox .grv .gm{font-size:13px}
+.gbox .gst{color:var(--warn);letter-spacing:1px}
+.gbox .grv p{margin:4px 0 0;font-size:14px;line-height:1.55;white-space:pre-wrap}
+.gbox details summary{cursor:pointer;font-size:12.5px;color:var(--warn);margin-top:4px}
+.gbox .gnone{font-size:13px;color:var(--muted);margin:4px 0}
+.gbox .gfoot{display:block;text-align:center;margin-top:14px;padding:9px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--accent);font-weight:600;font-size:13.5px}
+@media (max-width:480px){.gbox .ghead img{width:92px}.gbox h3{font-size:19px}}
 .pextra{display:flex;flex-wrap:wrap;gap:6px}
 .pextra a{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;text-decoration:none;color:var(--ink);background:var(--bg)}
 .pextra a:hover{border-color:var(--accent);color:var(--accent)}
@@ -293,7 +316,7 @@ ol.names .tag.bk{border-style:dashed}
   <section class="notice" id="notice" hidden></section>
 
   <section class="picks" id="picks" aria-label="다음 주 후보 게임">
-    <div class="ph"><h2>12월 5·6인 후보 게임</h2><p>먼저 하고 싶은 게임이 있으면 <b>‘하고 싶어요’</b>, 이미 해본 게임은 <b>‘해봤어요’</b>를 눌러주세요. 한 번 더 누르면 취소돼요. 그림이나 제목을 누르면 머미 로그 설명이 열려요. 평점은 머미로그 기준이에요.</p></div>
+    <div class="ph"><h2>12월 5·6인 후보 게임</h2><p>먼저 하고 싶은 게임이 있으면 <b>‘하고 싶어요’</b>, 이미 해본 게임은 <b>‘해봤어요’</b>를 눌러주세요. 한 번 더 누르면 취소돼요. 그림이나 제목을 누르면 게임 설명과 우리 후기가 열려요. 평점은 머미로그 기준입니다.</p></div>
     <div class="pgroup"><h3>6인</h3><div class="pgrid" id="pSix"></div></div>
     <div class="pgroup"><h3>5인</h3><div class="pgrid" id="pFive"></div></div>
     <div class="pgroup"><h3>그 밖에 5·6인 가능</h3><div class="pgrid" id="pExtra"></div></div>
@@ -782,7 +805,7 @@ $('#adminBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id===
 <script>
 /* 다음 주 후보 게임 (머미 로그에서 가져옴) + 하고 싶어요 / 해봤어요 투표 */
 (function(){
-  const P={"six": [{"t": "6중주의 가면무도회", "p": "5~6", "m": 180, "img": "https://murdermysterylog.com/images/ud_33.webp", "url": "https://murdermysterylog.com/detail/224", "id": "44395957b482", "ext": "3.9"}, {"t": "이 어둠을 당신과", "p": "6", "m": 200, "img": "https://murdermysterylog.com/images/km_131.webp", "url": "https://murdermysterylog.com/detail/197", "id": "726e659e491a", "ext": "3.5"}, {"t": "시인촌기담", "p": "6", "m": 180, "img": "https://murdermysterylog.com/images/km_173.webp", "url": "https://murdermysterylog.com/detail/253", "series": "기담 시리즈", "id": "f62188e513dd", "ext": "3.7"}, {"t": "기계섬기담", "p": "6", "m": 180, "img": "https://murdermysterylog.com/images/km_172.webp", "url": "https://murdermysterylog.com/detail/254", "series": "기담 시리즈", "id": "a39c0e8594d7", "ext": "3.5"}, {"t": "잠자는 연못의 옹주", "p": "6", "m": 180, "img": "https://drive.google.com/thumbnail?id=15HnpE-CuK1ORAQUcGQo97_q1KaTccUBa&sz=w1000", "url": "https://murdermysterylog.com/detail/318", "id": "c75974cded77", "ext": "3.8"}, {"t": "알바트로스의 황금비", "p": "5~6", "m": 150, "img": "https://murdermysterylog.com/images/mpb_15.webp", "url": "https://murdermysterylog.com/detail/269", "id": "7def504e7bda", "ext": "3.4", "our": 4.0, "n": 1}], "five": [{"t": "다니오(DANIO)", "p": "5", "m": 180, "img": "https://murdermysterylog.com/images/km_255.webp", "url": "https://murdermysterylog.com/detail/363", "id": "30624d846e67", "ext": "4.1"}, {"t": "디어와이", "p": "5", "m": 180, "img": "https://murdermysterylog.com/images/km_256.webp", "url": "https://murdermysterylog.com/detail/364", "id": "9d420eccc3c8", "ext": "3.7"}, {"t": "마음을 모아 비는 소원", "p": "5", "m": 180, "img": "https://murdermysterylog.com/images/km_188.webp", "url": "https://murdermysterylog.com/detail/271", "id": "3f7e1dce05cd", "ext": "3.7", "our": 5.0, "n": 1}, {"t": "퇴사하자마자 하필 이세계 소환된 건에 관하여", "p": "4~5", "m": 150, "img": "https://murdermysterylog.com/images/km_178.webp", "url": "https://murdermysterylog.com/detail/261", "id": "c4816f8e3706", "ext": "3.4"}], "extra": [{"t": "시체와 온천", "p": "4~5", "m": 60, "img": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTQhr2aJhe7nupOz-kf_DJNwKEcerhkxS9weSNggFKMg&s=10", "url": "https://murdermysterylog.com/detail/7", "id": "ea6d392b93e2", "ext": "3.1", "our": 3.75, "n": 2}, {"t": "라이노 교수가 아는 다가올 오늘 중의 죽음", "p": "5", "m": 150, "img": "https://murdermysterylog.com/images/ud_8.webp", "url": "https://murdermysterylog.com/detail/76", "id": "ccc0a5b04c78", "ext": "4", "our": 3.5, "n": 1}, {"t": "죄와 벌의 도서관", "p": "5~6", "m": 150, "img": "https://murdermysterylog.com/images/mpb_6.webp", "url": "https://murdermysterylog.com/detail/5", "id": "fdf23e321c42", "ext": "3.3", "our": 4.0, "n": 1}]};
+  const P={"six": [{"t": "6중주의 가면무도회", "p": "5~6", "m": 180, "img": "https://murdermysterylog.com/images/ud_33.webp", "url": "https://murdermysterylog.com/detail/224", "id": "44395957b482", "ext": "3.9", "mml": "https://murdermysterylog.com/detail/224", "mdms": "https://mdms.jp/scenarios/1972", "extD": "4.2"}, {"t": "이 어둠을 당신과", "p": "6", "m": 200, "img": "https://murdermysterylog.com/images/km_131.webp", "url": "https://murdermysterylog.com/detail/197", "id": "726e659e491a", "ext": "3.5", "mml": "https://murdermysterylog.com/detail/197", "mdms": "https://mdms.jp/scenarios/4240", "extD": "4.4"}, {"t": "시인촌기담", "p": "6", "m": 180, "img": "https://murdermysterylog.com/images/km_173.webp", "url": "https://murdermysterylog.com/detail/253", "series": "기담 시리즈", "id": "f62188e513dd", "ext": "3.7", "mml": "https://murdermysterylog.com/detail/253", "mdms": "https://mdms.jp/scenarios/3000", "extD": "4.1"}, {"t": "기계섬기담", "p": "6", "m": 180, "img": "https://murdermysterylog.com/images/km_172.webp", "url": "https://murdermysterylog.com/detail/254", "series": "기담 시리즈", "id": "a39c0e8594d7", "ext": "3.5", "mml": "https://murdermysterylog.com/detail/254", "mdms": "https://mdms.jp/scenarios/1804", "extD": "4"}, {"t": "잠자는 연못의 옹주", "p": "6", "m": 180, "img": "https://drive.google.com/thumbnail?id=15HnpE-CuK1ORAQUcGQo97_q1KaTccUBa&sz=w1000", "url": "https://murdermysterylog.com/detail/318", "id": "c75974cded77", "ext": "3.8", "mml": "https://murdermysterylog.com/detail/318", "mdms": "", "extD": ""}, {"t": "알바트로스의 황금비", "p": "5~6", "m": 150, "img": "https://murdermysterylog.com/images/mpb_15.webp", "url": "https://murdermysterylog.com/detail/269", "id": "7def504e7bda", "ext": "3.4", "our": 4.0, "n": 1, "mml": "https://murdermysterylog.com/detail/269", "mdms": "https://mdms.jp/scenarios/5230", "extD": "3.8", "rv": [{"n": "김연경", "r": 4, "x": "아무래도 저는 카와바타 준이치 작가 작품이 취향인가봐요...너무 좋았습니다 ㅠㅠ 초심자팟 파티시리즈 입문용으로 너무 좋은 작품입니다!!!!!", "sp": 0}]}], "five": [{"t": "다니오(DANIO)", "p": "5", "m": 180, "img": "https://murdermysterylog.com/images/km_255.webp", "url": "https://murdermysterylog.com/detail/363", "id": "30624d846e67", "ext": "4.1", "mml": "https://murdermysterylog.com/detail/363", "mdms": "", "extD": ""}, {"t": "디어와이", "p": "5", "m": 180, "img": "https://murdermysterylog.com/images/km_256.webp", "url": "https://murdermysterylog.com/detail/364", "id": "9d420eccc3c8", "ext": "3.7", "mml": "https://murdermysterylog.com/detail/364", "mdms": "", "extD": ""}, {"t": "마음을 모아 비는 소원", "p": "5", "m": 180, "img": "https://murdermysterylog.com/images/km_188.webp", "url": "https://murdermysterylog.com/detail/271", "id": "3f7e1dce05cd", "ext": "3.7", "our": 5.0, "n": 1, "mml": "https://murdermysterylog.com/detail/271", "mdms": "", "extD": "", "rv": [{"n": "김연경", "r": 5, "x": "최애 머미 중 하나입니다... 영업용으로 추천!!! 괴조처럼 스크립트 위주로 진행되는 방식인데 서로서로 이야기를 하면서 풀어나가는 과정이 너무 즐겁다!!! 친한 친구들이랑 해보세요!!!(제가 언제든지 빌려드립니다)", "sp": 0}]}, {"t": "퇴사하자마자 하필 이세계 소환된 건에 관하여", "p": "4~5", "m": 150, "img": "https://murdermysterylog.com/images/km_178.webp", "url": "https://murdermysterylog.com/detail/261", "id": "c4816f8e3706", "ext": "3.4", "mml": "https://murdermysterylog.com/detail/261", "mdms": "", "extD": ""}], "extra": [{"t": "시체와 온천", "p": "4~5", "m": 60, "img": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTQhr2aJhe7nupOz-kf_DJNwKEcerhkxS9weSNggFKMg&s=10", "url": "https://murdermysterylog.com/detail/7", "id": "ea6d392b93e2", "ext": "3.1", "our": 3.75, "n": 2, "mml": "https://murdermysterylog.com/detail/7", "mdms": "https://mdms.jp/scenarios/918", "extD": "3.4", "rv": [{"n": "김수경", "r": 4, "x": "오 이거 첫 머미로 추천합니다! 머미 처음하는 친구들과 했는데 다같이 너무 재밌게 함. 어른들이랑 하기도 좋을 듯.... 과몰입 가능.", "sp": 0}, {"n": "김연경", "r": 3.5, "x": "개인적으로 이런 스토리 너무 취향입니다!", "sp": 0}]}, {"t": "라이노 교수가 아는 다가올 오늘 중의 죽음", "p": "5", "m": 150, "img": "https://murdermysterylog.com/images/ud_8.webp", "url": "https://murdermysterylog.com/detail/76", "id": "ccc0a5b04c78", "ext": "4", "our": 3.5, "n": 1, "mml": "https://murdermysterylog.com/detail/76", "mdms": "https://mdms.jp/scenarios/2059", "extD": "4", "rv": [{"n": "김연경", "r": 3.5, "x": "선호하지 않는 컨셉이지만 범인이었어서 재밌게 플레이 함☺️ 근데 그래서 키샤는 왜 루프에 빠졌었던거지....?", "sp": 1}]}, {"t": "죄와 벌의 도서관", "p": "5~6", "m": 150, "img": "https://murdermysterylog.com/images/mpb_6.webp", "url": "https://murdermysterylog.com/detail/5", "id": "fdf23e321c42", "ext": "3.3", "our": 4.0, "n": 1, "mml": "https://murdermysterylog.com/detail/5", "mdms": "https://mdms.jp/scenarios/2052", "extD": "3.8", "rv": [{"n": "김연경", "r": 4, "x": "하루에 죄와벌이랑 푸른달을 연달아서 했는데 저는 푸른달보다 이게 더 좋았어요!! 영업용으로도 좋을것 같습니다.", "sp": 0}]}]};
   const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const tm=m=>m?(m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분'):'';
   const LOG='https://happyotterz-design.github.io/mumi-log/?g=';
@@ -794,7 +817,7 @@ $('#adminBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id===
       <div class="pt"><a class="pn" data-log="${e(g.id)}" href="${LOG+e(g.id)}" target="_blank" rel="noopener">${e(g.t)}</a><span class="pm">${e(g.p)}인 · ${tm(g.m)}</span><span class="pr">${g.ext?`<span class="st">★ ${(+g.ext).toFixed(1)}</span> 머미로그`:'<span class="na">머미로그 평점 없음</span>'}${g.our?` · 우리 ★${(+g.our).toFixed(1)} <small>(${g.n}명)</small>`:''}</span>${g.series?`<span class="ps">${e(g.series)}</span>`:''}
 ${w.length?`<span class="vn">하고 싶어요: ${e(w.join(', '))}</span>`:''}${p.length?`<span class="vn">해봤어요: ${e(p.join(', '))}</span>`:''}
         <div class="pbot"><div class="pv"><button type="button" class="vb want${me&&w.includes(me)?' on':''}" data-vg="${e(g.t)}" data-vk="want">🙋 하고 싶어요 <b>${w.length||''}</b></button><button type="button" class="vb played${me&&p.includes(me)?' on':''}" data-vg="${e(g.t)}" data-vk="played">✔ 해봤어요 <b>${p.length||''}</b></button></div>
-        <a class="pl" data-log="${e(g.id)}" href="${LOG+e(g.id)}" target="_blank" rel="noopener">머미 로그 설명 ↗</a></div></div></div>`;
+        <a class="pl" data-log="${e(g.id)}" href="${LOG+e(g.id)}" target="_blank" rel="noopener">게임 설명 보기</a></div></div></div>`;
   };
   window.renderPicks=function(v){
     if(v)votes=v;
@@ -802,28 +825,49 @@ ${w.length?`<span class="vn">하고 싶어요: ${e(w.join(', '))}</span>`:''}${p
     document.getElementById('pFive').innerHTML=P.five.map(card).join('');
     document.getElementById('pExtra').innerHTML=P.extra.map(card).join('');
   };
-  /* 머미 로그 작품 설명을 페이지 이동 없이 팝업으로 */
-  const pop=document.createElement('div');pop.className='logpop';pop.hidden=true;
-  pop.innerHTML='<div class="lpin"><span class="lpload">머미 로그 불러오는 중…</span><iframe title="머미 로그 작품 설명"></iframe><button type="button" class="lpx" aria-label="닫기">✕</button></div>';
+  /* 작품 설명 팝업 (머미 로그 데이터, 페이지 이동 없음) */
+  const pop=document.createElement('div');pop.className='gpop';pop.hidden=true;
+  pop.innerHTML='<div class="gbox" role="dialog" aria-modal="true"></div>';
   document.body.appendChild(pop);
-  const ifr=pop.querySelector('iframe');
-  const closePop=()=>{pop.hidden=true;ifr.src='about:blank';document.body.style.overflow=''};
-  pop.addEventListener('click',ev=>{if(ev.target===pop||ev.target.closest('.lpx'))closePop()});
+  const box=pop.querySelector('.gbox');
+  const ALL=[...P.six,...P.five,...P.extra];
+  let popId=null;
+  const star=r=>'★'.repeat(Math.round(r))+'☆'.repeat(5-Math.round(r));
+  function drawPop(){
+    const g=ALL.find(x=>x.id===popId);if(!g)return;
+    const me=myName(), w=who(g.t,'want'), p=who(g.t,'played');
+    const stat=(lb,val,url)=>`<div class="gs"><span>${lb}</span><b>${val||'–'}</b>${url?`<a href="${e(url)}" target="_blank" rel="noopener">보러가기 ↗</a>`:'<i></i>'}</div>`;
+    box.innerHTML=`<button type="button" class="gx" aria-label="닫기">✕</button>
+      <div class="ghead">${g.img?`<img src="${e(g.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
+        <div class="gtt"><h3>${e(g.t)}</h3><p>${e(g.p)}인 · ${tm(g.m)}${g.series?` · ${e(g.series)}`:''}</p>
+          <div class="pv"><button type="button" class="vb want${me&&w.includes(me)?' on':''}" data-vg="${e(g.t)}" data-vk="want">🙋 하고 싶어요 <b>${w.length||''}</b></button><button type="button" class="vb played${me&&p.includes(me)?' on':''}" data-vg="${e(g.t)}" data-vk="played">✔ 해봤어요 <b>${p.length||''}</b></button></div>
+          ${w.length?`<span class="vn">하고 싶어요: ${e(w.join(', '))}</span>`:''}${p.length?`<span class="vn">해봤어요: ${e(p.join(', '))}</span>`:''}
+        </div></div>
+      <div class="gstats">${stat('우리',g.our?(+g.our).toFixed(1):'')}${stat('머미로그',g.ext?(+g.ext).toFixed(1):'',g.mml)}${stat('마다미스',g.extD?(+g.extD).toFixed(1):'',g.mdms)}</div>
+      <h4>우리 후기 ${g.rv?g.rv.length:0}</h4>
+      ${g.rv?g.rv.map(r=>`<div class="grv"><div class="gm"><span class="gst">${star(r.r)}</span> <b>${e(r.n)}</b></div>${r.sp?`<details><summary>스포 있음 · 눌러서 보기</summary><p>${e(r.x)}</p></details>`:`<p>${e(r.x)}</p>`}</div>`).join(''):'<p class="gnone">아직 후기가 없어요. 해보신 분은 머미 로그에 남겨주세요!</p>'}
+      <a class="gfoot" href="${LOG+e(g.id)}" target="_blank" rel="noopener">머미 로그에서 후기 쓰기 ↗</a>`;
+  }
+  const closePop=()=>{pop.hidden=true;popId=null;document.body.style.overflow=''};
+  pop.addEventListener('click',ev=>{if(ev.target===pop||ev.target.closest('.gx'))closePop()});
   document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!pop.hidden)closePop()});
-  window.addEventListener('message',ev=>{if(ev.data==='mumi-log-close')closePop()});
+  const _rp=window.renderPicks;window.renderPicks=function(v){_rp(v);if(popId)drawPop()};
+  pop.addEventListener('click',ev=>{const b=ev.target.closest('button[data-vg]');if(b)document.getElementById('picks').dispatchEvent(new CustomEvent('vote',{detail:b}))});
   document.getElementById('picks').addEventListener('click',ev=>{
     const a=ev.target.closest('a[data-log]');if(!a||ev.ctrlKey||ev.metaKey)return;
-    ev.preventDefault();ifr.src=LOG+encodeURIComponent(a.dataset.log)+'&embed=1';pop.hidden=false;document.body.style.overflow='hidden';
+    ev.preventDefault();popId=a.dataset.log;drawPop();pop.hidden=false;box.scrollTop=0;document.body.style.overflow='hidden';
   });
-  document.getElementById('picks').addEventListener('click',async ev=>{
-    const b=ev.target.closest('button[data-vg]');if(!b||busy)return;
+  const doVote=async b=>{
+    if(busy)return;
     const name=myName();
     if(!name){nameEl.focus();nameEl.scrollIntoView({block:'center'});toast('아래 ‘내 이름’부터 적어주세요');return}
     busy=true;b.disabled=true;
     try{const d=await call('vote',b.dataset.vg,name,b.dataset.vk);apply(d);toast(b.classList.contains('on')?'취소했어요':'눌렀어요!')}
     catch(err){toast(errMsg(err))}
     finally{busy=false;b.disabled=false}
-  });
+  };
+  document.getElementById('picks').addEventListener('click',ev=>{const b=ev.target.closest('button[data-vg]');if(b)doVote(b)});
+  document.getElementById('picks').addEventListener('vote',ev=>doVote(ev.detail));
   renderPicks();
 })();
 </script>
