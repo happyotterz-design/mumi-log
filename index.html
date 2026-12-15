@@ -253,6 +253,18 @@ select{width:auto;padding-right:28px}
 .rstat.open::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff}
 .rstat.closed{background:var(--surface2);color:var(--text3);border:1px solid var(--line2)}
 @keyframes rpulse{0%{box-shadow:0 0 0 0 rgba(47,138,78,.45)}70%{box-shadow:0 0 0 8px rgba(47,138,78,0)}100%{box-shadow:0 0 0 0 rgba(47,138,78,0)}}
+.rnew{display:flex;align-items:center;gap:14px;flex-wrap:wrap;text-decoration:none;color:var(--text);background:linear-gradient(135deg,rgba(47,138,78,.13),rgba(47,138,78,.04));border:1.5px solid #2f8a4e;border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.rnew:hover{box-shadow:0 0 0 3px rgba(47,138,78,.18)}
+.rnew .nb{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:#fff;background:#c0392b;border-radius:6px;padding:3px 8px;animation:rpulse 1.8s infinite}
+.rnew .nt{flex:1;min-width:190px}
+.rnew .nt b{display:block;font-family:"Gowun Batang",serif;font-size:18px;line-height:1.35}
+.rnew .nt span{display:block;font-size:12.5px;color:var(--text2);margin-top:2px;line-height:1.5}
+.rnew .go{background:#2f8a4e;color:#fff;font-weight:700;font-size:13.5px;border-radius:999px;padding:7px 14px;white-space:nowrap}
+.rold{margin-top:2px}
+.rold summary{cursor:pointer;font-size:12.5px;color:var(--text3);padding:4px 0;list-style:none}
+.rold summary::-webkit-details-marker{display:none}
+.rold summary::before{content:"▸ ";}
+.rold[open] summary::before{content:"▾ ";}
 .rtoggle{font-size:11.5px;padding:4px 9px;border-radius:8px;background:transparent;color:var(--text3)}
 .argnote-x{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;border-radius:8px;background:transparent;color:var(--text3)}
 .argnote.mini{padding:10px 14px}
@@ -474,10 +486,17 @@ var RECRUIT_BOARDS=[
   {key:"recruit_board",name:"🗓️ 머미 모집판",sub:"주말 머미",url:"https://happyotterz-design.github.io/mumi-log/board/"},
   {key:"recruit_sudo",name:"🏫 수도여고 방과후 머미",sub:"방과후 모집판",url:"https://happyotterz-design.github.io/mumi-log/sudo/"}
 ];
+/* NEW 모집 (until 날짜가 지나면 자동으로 숨겨져요) */
+var RECRUIT_NEW={title:"다음 주 5·6인 방과후 머미",sub:"12/21(월)~12/25(금) · 수도여고 방과후 · 되는 날에 이름 넣어주세요!",url:"https://happyotterz-design.github.io/mumi-log/sudo/",until:"2026-12-25"};
 function isMeNow(){return ME_NAMES.indexOf(String(myName||"").trim())>=0;}
 function renderRecruit(){
   var st=(data&&data.settings)||{}, me=isMeNow();
-  $("recruit").innerHTML='<div class="recruit-h">🙋 머미 모집판</div>'+RECRUIT_BOARDS.map(function(b){
+  var t=new Date(),today=t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2);
+  var nw=RECRUIT_NEW&&today<=RECRUIT_NEW.until;
+  $("recruit").innerHTML='<div class="recruit-h">🙋 머미 모집판</div>'+
+    (nw?'<a class="rnew" href="'+RECRUIT_NEW.url+'" target="_blank" rel="noopener"><span class="nb">NEW 모집</span><span class="nt"><b>'+esc(RECRUIT_NEW.title)+'</b><span>'+esc(RECRUIT_NEW.sub)+'</span></span><span class="go">이름 넣으러 가기 →</span></a>'
+        +'<details class="rold"><summary>지난 모집판 보기</summary>':'')+
+    RECRUIT_BOARDS.map(function(b){
     var open=st[b.key]==="open";
     return '<div class="recruit-row">'+
       '<div class="nmw"><a class="nm" href="'+b.url+'" target="_blank" rel="noopener">'+b.name+' <span style="font-size:12px;color:var(--text3);font-family:inherit;font-weight:400">'+b.sub+' →</span></a>'+
@@ -487,7 +506,7 @@ function renderRecruit(){
       (me?'<button class="rtoggle" data-rkey="'+b.key+'" data-rto="'+(open?"closed":"open")+'">'+(open?"완료로 바꾸기":"모집 중으로 바꾸기")+'</button>'+
           '<button class="rtoggle" data-rnote="'+b.key+'_note">설명 수정</button>':"")+
     '</div>';
-  }).join("");
+  }).join("")+(nw?'</details>':'');
   $("recruit").querySelectorAll("[data-rkey]").forEach(function(btn){
     btn.onclick=function(){
       btn.disabled=true;btn.textContent="바꾸는 중…";
