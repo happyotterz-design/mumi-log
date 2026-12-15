@@ -268,6 +268,11 @@ ol.names .tag.bk{border-style:dashed}
 .pcard .pr .na{opacity:.8}
 .pcard .vn{font-size:11.5px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
 .picks .ph p b{color:var(--ink)}
+.logpop{position:fixed;inset:0;z-index:50;background:rgba(15,12,10,.55);display:flex;align-items:center;justify-content:center;padding:12px}
+.logpop .lpin{position:relative;width:min(760px,100%);height:min(92vh,980px)}
+.logpop iframe{position:relative;width:100%;height:100%;border:0;background:transparent;color-scheme:normal}
+.logpop .lpload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.logpop .lpx{position:absolute;top:-6px;right:-6px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:var(--ink);color:var(--paper);font-size:15px;cursor:pointer}
 .pextra{display:flex;flex-wrap:wrap;gap:6px}
 .pextra a{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;text-decoration:none;color:var(--ink);background:var(--bg)}
 .pextra a:hover{border-color:var(--accent);color:var(--accent)}
@@ -785,11 +790,11 @@ $('#adminBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id===
   const who=(t,k)=>votes.filter(v=>v.game===t&&v.kind===k).map(v=>v.name);
   const card=g=>{
     const me=myName(), w=who(g.t,'want'), p=who(g.t,'played');
-    return `<div class="pcard"><a class="pimg" href="${LOG+e(g.id)}" target="_blank" rel="noopener" title="머미 로그에서 설명 보기"><span class="fb"${g.img?' hidden':''}>${e(g.t)}</span>${g.img?`<img src="${e(g.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.previousElementSibling.hidden=false;this.remove()">`:''}</a>
-      <div class="pt"><a class="pn" href="${LOG+e(g.id)}" target="_blank" rel="noopener">${e(g.t)}</a><span class="pm">${e(g.p)}인 · ${tm(g.m)}</span><span class="pr">${g.ext?`<span class="st">★ ${(+g.ext).toFixed(1)}</span> 머미로그`:'<span class="na">머미로그 평점 없음</span>'}${g.our?` · 우리 ★${(+g.our).toFixed(1)} <small>(${g.n}명)</small>`:''}</span>${g.series?`<span class="ps">${e(g.series)}</span>`:''}
+    return `<div class="pcard"><a class="pimg" data-log="${e(g.id)}" href="${LOG+e(g.id)}" target="_blank" rel="noopener" title="머미 로그에서 설명 보기"><span class="fb"${g.img?' hidden':''}>${e(g.t)}</span>${g.img?`<img src="${e(g.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.previousElementSibling.hidden=false;this.remove()">`:''}</a>
+      <div class="pt"><a class="pn" data-log="${e(g.id)}" href="${LOG+e(g.id)}" target="_blank" rel="noopener">${e(g.t)}</a><span class="pm">${e(g.p)}인 · ${tm(g.m)}</span><span class="pr">${g.ext?`<span class="st">★ ${(+g.ext).toFixed(1)}</span> 머미로그`:'<span class="na">머미로그 평점 없음</span>'}${g.our?` · 우리 ★${(+g.our).toFixed(1)} <small>(${g.n}명)</small>`:''}</span>${g.series?`<span class="ps">${e(g.series)}</span>`:''}
 ${w.length?`<span class="vn">하고 싶어요: ${e(w.join(', '))}</span>`:''}${p.length?`<span class="vn">해봤어요: ${e(p.join(', '))}</span>`:''}
         <div class="pbot"><div class="pv"><button type="button" class="vb want${me&&w.includes(me)?' on':''}" data-vg="${e(g.t)}" data-vk="want">🙋 하고 싶어요 <b>${w.length||''}</b></button><button type="button" class="vb played${me&&p.includes(me)?' on':''}" data-vg="${e(g.t)}" data-vk="played">✔ 해봤어요 <b>${p.length||''}</b></button></div>
-        <a class="pl" href="${LOG+e(g.id)}" target="_blank" rel="noopener">머미 로그 설명 ↗</a></div></div></div>`;
+        <a class="pl" data-log="${e(g.id)}" href="${LOG+e(g.id)}" target="_blank" rel="noopener">머미 로그 설명 ↗</a></div></div></div>`;
   };
   window.renderPicks=function(v){
     if(v)votes=v;
@@ -797,6 +802,19 @@ ${w.length?`<span class="vn">하고 싶어요: ${e(w.join(', '))}</span>`:''}${p
     document.getElementById('pFive').innerHTML=P.five.map(card).join('');
     document.getElementById('pExtra').innerHTML=P.extra.map(card).join('');
   };
+  /* 머미 로그 작품 설명을 페이지 이동 없이 팝업으로 */
+  const pop=document.createElement('div');pop.className='logpop';pop.hidden=true;
+  pop.innerHTML='<div class="lpin"><span class="lpload">머미 로그 불러오는 중…</span><iframe title="머미 로그 작품 설명"></iframe><button type="button" class="lpx" aria-label="닫기">✕</button></div>';
+  document.body.appendChild(pop);
+  const ifr=pop.querySelector('iframe');
+  const closePop=()=>{pop.hidden=true;ifr.src='about:blank';document.body.style.overflow=''};
+  pop.addEventListener('click',ev=>{if(ev.target===pop||ev.target.closest('.lpx'))closePop()});
+  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!pop.hidden)closePop()});
+  window.addEventListener('message',ev=>{if(ev.data==='mumi-log-close')closePop()});
+  document.getElementById('picks').addEventListener('click',ev=>{
+    const a=ev.target.closest('a[data-log]');if(!a||ev.ctrlKey||ev.metaKey)return;
+    ev.preventDefault();ifr.src=LOG+encodeURIComponent(a.dataset.log)+'&embed=1';pop.hidden=false;document.body.style.overflow='hidden';
+  });
   document.getElementById('picks').addEventListener('click',async ev=>{
     const b=ev.target.closest('button[data-vg]');if(!b||busy)return;
     const name=myName();

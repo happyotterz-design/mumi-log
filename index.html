@@ -126,6 +126,9 @@ select{width:auto;padding-right:28px}
 .empty{text-align:center;padding:56px 20px;color:var(--text3)}
 .empty .big{font-size:34px;margin-bottom:10px;opacity:.5}
 
+html.embed body{background:transparent!important}
+html.embed body>*:not(.overlay):not(script):not(.toast):not(#toast){display:none!important}
+html.embed .overlay{background:transparent}
 .overlay{position:fixed;inset:0;background:rgba(15,12,10,.55);
   display:none;align-items:flex-start;justify-content:center;padding:24px 14px;overflow-y:auto;z-index:50}
 .overlay.open{display:flex}
@@ -408,6 +411,9 @@ function apply(d){
     if(m&&(data.games||[]).some(function(x){return x.id===m[1];}))openGame(m[1]);}
 }
 var deepOpened=false;
+/* 모집판에서 팝업(iframe)으로 열 때: ?embed=1 → 작품 설명 창만 보이게 */
+var EMBED=/[?&]embed=1/.test(location.search);
+if(EMBED)document.documentElement.classList.add("embed");
 function fail(e){setBusy(false);alert("서버랑 연결이 안 됐어 😢\n"+(e&&e.message?e.message:e));}
 
 function load(){ call("getAll").then(apply).catch(fail); }
@@ -826,7 +832,8 @@ function closeModal(){
     var b=modalBack.pop();openGameId=null;editingReview=null;
     openPerson(b.name,b);return;
   }
-  $("overlay").classList.remove("open");document.body.style.overflow="";openGameId=null;editingReview=null;}
+  $("overlay").classList.remove("open");document.body.style.overflow="";openGameId=null;editingReview=null;
+  if(EMBED){try{parent.postMessage("mumi-log-close","*")}catch(e){}}}
 $("overlay").onclick=function(e){if(e.target===$("overlay")||e.target.closest("[data-close]"))closeModal();};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
 
