@@ -46,10 +46,13 @@ h1{margin:2px 0 4px;font-family:var(--display);font-weight:700;font-size:clamp(3
 .notice textarea{width:100%;min-height:110px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 10px;resize:vertical}
 .notice .acts{display:flex;gap:8px;flex-wrap:wrap}
 
-.me{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
-.me label{font-weight:600}
-.me input{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:7px 10px;width:12em;max-width:100%}
-.me .hint{color:var(--muted);font-size:13px;flex:1 1 220px;min-width:0}
+.me{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--warn-soft);border:2px solid var(--warn);border-radius:10px;padding:14px 16px;position:sticky;top:8px;z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.me label{font-weight:700;font-size:17px;color:var(--ink)}
+.me label::before{content:"✍️ "}
+.me input{border:2px solid var(--warn);background:var(--paper);border-radius:8px;padding:8px 12px;width:13em;max-width:100%;font-size:16px;font-weight:700}
+.me input:placeholder-shown{animation:mepulse 1.6s infinite}
+@keyframes mepulse{0%,100%{box-shadow:0 0 0 0 rgba(138,90,18,.35)}50%{box-shadow:0 0 0 6px rgba(138,90,18,0)}}
+.me .hint{color:var(--ink);font-size:13.5px;flex:1 1 220px;min-width:0}
 
 .owner{border:1px dashed var(--accent);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .owner h2{margin:0;font-size:12px;font-family:var(--mono);letter-spacing:.1em;color:var(--accent)}
@@ -315,6 +318,12 @@ ol.names .tag.bk{border-style:dashed}
 
   <section class="notice" id="notice" hidden></section>
 
+  <section class="me">
+    <label for="myName">내 이름</label>
+    <input id="myName" type="text" maxlength="20" placeholder="예: 장인형" autocomplete="name">
+    <span class="hint"><b>먼저 이름부터 적어주세요!</b> 날짜 참여와 게임 투표 모두 이 이름으로 들어가요. 한 번 적어두면 이 브라우저에서 기억해요.</span>
+  </section>
+
   <section class="picks" id="picks" aria-label="다음 주 후보 게임">
     <div class="ph"><h2>12월 5·6인 후보 게임</h2><p>먼저 하고 싶은 게임이 있으면 <b>‘하고 싶어요’</b>, 이미 해본 게임은 <b>‘해봤어요’</b>를 눌러주세요. 한 번 더 누르면 취소돼요. 그림이나 제목을 누르면 게임 설명과 우리 후기가 열려요. 평점은 머미로그 기준입니다.</p></div>
     <div class="pgroup"><h3>6인</h3><div class="pgrid" id="pSix"></div></div>
@@ -322,11 +331,6 @@ ol.names .tag.bk{border-style:dashed}
     <div class="pgroup"><h3>그 밖에 5·6인 가능</h3><div class="pgrid" id="pExtra"></div></div>
   </section>
 
-  <section class="me">
-    <label for="myName">내 이름</label>
-    <input id="myName" type="text" maxlength="20" placeholder="예: 장인형" autocomplete="name">
-    <span class="hint">한 번 적어두면 이 브라우저에서 기억해요.</span>
-  </section>
 
   <section class="guide" aria-label="참여와 예비">
     <span class="badge">TIP</span>
