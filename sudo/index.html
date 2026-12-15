@@ -242,8 +242,9 @@ ol.names .tag.bk{border-style:dashed}
 .pgroup{display:flex;flex-direction:column;gap:8px}
 .pgroup h3{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--accent)}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.pcard{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);text-decoration:none;color:inherit;min-width:0}
-.pcard:hover{border-color:var(--accent)}
+.pcard{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg);color:inherit;min-width:0}
+.pcard .pimg{display:block}
+.pcard .pl{text-decoration:none}
 .pcard .pimg{aspect-ratio:3/4;background:var(--accent-soft);position:relative;overflow:hidden}
 .pcard .pimg img{width:100%;height:100%;object-fit:cover;display:block}
 .pcard .pimg .fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;font-family:var(--display);font-weight:700;color:var(--accent)}
@@ -252,6 +253,14 @@ ol.names .tag.bk{border-style:dashed}
 .pcard .pm{font-family:var(--mono);font-size:12px;color:var(--muted)}
 .pcard .ps{font-size:11.5px;color:var(--warn);font-weight:600}
 .pcard .pl{font-size:12px;color:var(--accent);font-weight:600;margin-top:2px}
+.pcard .pv{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.pcard .vb{flex:1 1 auto;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 8px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;color:var(--muted)}
+.pcard .vb b{font-family:var(--mono);font-weight:500}
+.pcard .vb.want.on{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.pcard .vb.played.on{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.pcard .vb:hover{border-color:var(--accent)}
+.pcard .vn{font-size:11.5px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.picks .ph p b{color:var(--ink)}
 .pextra{display:flex;flex-wrap:wrap;gap:6px}
 .pextra a{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;text-decoration:none;color:var(--ink);background:var(--bg)}
 .pextra a:hover{border-color:var(--accent);color:var(--accent)}
@@ -272,10 +281,10 @@ ol.names .tag.bk{border-style:dashed}
   <section class="notice" id="notice" hidden></section>
 
   <section class="picks" id="picks" aria-label="다음 주 후보 게임">
-    <div class="ph"><h2>다음 주 5·6인 후보 게임</h2><p>되는 날에 이름 넣어주시면, 모인 인원 보고 이 중에서 골라요. 그림을 누르면 게임 소개가 열려요.</p></div>
+    <div class="ph"><h2>다음 주 5·6인 후보 게임</h2><p>먼저 하고 싶은 게임이 있으면 <b>‘하고 싶어요’</b>, 이미 해본 게임은 <b>‘해봤어요’</b>를 눌러주세요. 한 번 더 누르면 취소돼요. 그림을 누르면 게임 소개가 열려요.</p></div>
     <div class="pgroup"><h3>6인</h3><div class="pgrid" id="pSix"></div></div>
     <div class="pgroup"><h3>5인</h3><div class="pgrid" id="pFive"></div></div>
-    <div class="pgroup"><h3>그 밖에 5·6인 가능</h3><div class="pextra" id="pExtra"></div></div>
+    <div class="pgroup"><h3>그 밖에 5·6인 가능</h3><div class="pgrid" id="pExtra"></div></div>
   </section>
 
   <section class="me">
@@ -428,6 +437,7 @@ function errMsg(e){return (e&&e.message?e.message:String(e||'')).replace(/^Excep
 function apply(data){
   if(!data)return;
   slots=data.slots||[];signups=data.signups||[];notice=data.notice||'';loaded=true;render();
+  if(window.renderPicks)renderPicks(data.votes||[]);
 }
 async function refresh(){
   try{apply(await call('getData'))}
@@ -437,7 +447,7 @@ async function refresh(){
 /* 이름 기억 */
 const nameEl=$('#myName');
 nameEl.value=ls(K_NAME)||'';
-nameEl.addEventListener('input',()=>{ls(K_NAME,nameEl.value.trim());render(true)});
+nameEl.addEventListener('input',()=>{ls(K_NAME,nameEl.value.trim());render(true);if(window.renderPicks)renderPicks()});
 const myName=()=>nameEl.value.trim();
 
 const ord=(a,b)=>a.at<b.at?-1:a.at>b.at?1:a.row-b.row;
@@ -758,15 +768,37 @@ $('#adminBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id===
 })();
 </script>
 <script>
-/* 다음 주 후보 게임 (머미 로그에서 가져옴) */
+/* 다음 주 후보 게임 (머미 로그에서 가져옴) + 하고 싶어요 / 해봤어요 투표 */
 (function(){
-  const P={"six": [{"t": "6중주의 가면무도회", "p": "5~6", "m": 180, "img": "https://murdermysterylog.com/images/ud_33.webp", "url": "https://murdermysterylog.com/detail/224"}, {"t": "이 어둠을 당신과", "p": "6", "m": 200, "img": "https://murdermysterylog.com/images/km_131.webp", "url": "https://murdermysterylog.com/detail/197"}, {"t": "시인촌기담", "p": "6", "m": 180, "img": "https://murdermysterylog.com/images/km_173.webp", "url": "https://murdermysterylog.com/detail/253", "series": "시인촌기담 · 기계섬기담 시리즈"}, {"t": "기계섬기담", "p": "6", "m": 180, "img": "https://murdermysterylog.com/images/km_172.webp", "url": "https://murdermysterylog.com/detail/254", "series": "시인촌기담 · 기계섬기담 시리즈"}, {"t": "잠자는 연못의 옹주", "p": "6", "m": 180, "img": "https://drive.google.com/thumbnail?id=15HnpE-CuK1ORAQUcGQo97_q1KaTccUBa&sz=w1000", "url": "https://murdermysterylog.com/detail/318"}, {"t": "알바트로스의 황금비", "p": "5~6", "m": 150, "img": "https://murdermysterylog.com/images/mpb_15.webp", "url": "https://murdermysterylog.com/detail/269"}], "five": [{"t": "다니오(DANIO)", "p": "5", "m": 180, "img": "https://murdermysterylog.com/images/km_255.webp", "url": "https://murdermysterylog.com/detail/363"}, {"t": "디어와이", "p": "5", "m": 180, "img": "https://murdermysterylog.com/images/km_256.webp", "url": "https://murdermysterylog.com/detail/364"}, {"t": "마음을 모아 비는 소원", "p": "5", "m": 180, "img": "https://murdermysterylog.com/images/km_188.webp", "url": "https://murdermysterylog.com/detail/271"}, {"t": "퇴사하자마자 하필 이세계 소환된 건에 관하여", "p": "4~5", "m": 150, "img": "https://murdermysterylog.com/images/km_178.webp", "url": "https://murdermysterylog.com/detail/261"}], "extra": [{"t": "몇번이고 푸른달에 불을 붙였다", "p": "6~7", "m": 150, "img": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjPqXwXuJL8B51fwXf2U2SxMqhRvFqQ6lrCmUgdDImhg&s=10", "url": "https://murdermysterylog.com/detail/1"}, {"t": "웬디, 어른이 되렴", "p": "4~5", "m": 120, "img": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRM_PDXEBBtMFQkIwZzNTUaQtXMH4WdXW7S4pG2KCTQ1Q&s", "url": "https://murdermysterylog.com/detail/6"}, {"t": "용사가 죽었다", "p": "6~8", "m": 180, "img": "https://murdermysterylog.com/images/mpb_5.webp", "url": "https://murdermysterylog.com/detail/4"}, {"t": "시체와 온천", "p": "4~5", "m": 60, "img": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTQhr2aJhe7nupOz-kf_DJNwKEcerhkxS9weSNggFKMg&s=10", "url": "https://murdermysterylog.com/detail/7"}, {"t": "에이다", "p": "5", "m": 120, "img": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRk6NgVEQdTGef6DoSIdHHz8lXhtOZYm5NTnTBVhkVKHQ&s=10", "url": "https://murdermysterylog.com/detail/170"}, {"t": "탐정금지영역", "p": "6", "m": 240, "img": "https://murdermysterylog.com/images/ud_39.webp", "url": "https://murdermysterylog.com/detail/282"}, {"t": "라이노 교수가 아는 다가올 오늘 중의 죽음", "p": "5", "m": 150, "img": "https://murdermysterylog.com/images/ud_8.webp", "url": "https://murdermysterylog.com/detail/76"}, {"t": "일백마을 살인사건", "p": "4~5", "m": 120, "img": "https://murdermysterylog.com/images/km_81.webp", "url": "https://murdermysterylog.com/detail/146"}, {"t": "꼬마각시를 기다리는 밤", "p": "5", "m": 300, "img": "https://murdermysterylog.com/images/km_187.webp", "url": "https://murdermysterylog.com/detail/272"}, {"t": "종이 울릴 때까지 신데렐라", "p": "6", "m": 180, "img": "https://murdermysterylog.com/images/km_169.webp", "url": "https://murdermysterylog.com/detail/252"}, {"t": "죄와 벌의 도서관", "p": "5~6", "m": 150, "img": "https://murdermysterylog.com/images/mpb_6.webp", "url": "https://murdermysterylog.com/detail/5"}, {"t": "흰 까마귀, 붉게 물들다", "p": "6~7", "m": 150, "img": "https://murdermysterylog.com/images/mpb_11.webp", "url": "https://murdermysterylog.com/detail/247"}, {"t": "8월의 타임머신", "p": "6~7", "m": 180, "img": "https://murdermysterylog.com/images/ud_37.webp", "url": "https://murdermysterylog.com/detail/280"}, {"t": "별빛 하늘에 소망을", "p": "6~7", "m": 180, "img": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbOvqSvsoAAjiARUKd1LCV8kf75Z3ODNqJucWcCNneCA&s=10", "url": "https://murdermysterylog.com/detail/268"}]};
+  const P={"six": [{"t": "6중주의 가면무도회", "p": "5~6", "m": 180, "img": "https://murdermysterylog.com/images/ud_33.webp", "url": "https://murdermysterylog.com/detail/224"}, {"t": "이 어둠을 당신과", "p": "6", "m": 200, "img": "https://murdermysterylog.com/images/km_131.webp", "url": "https://murdermysterylog.com/detail/197"}, {"t": "시인촌기담", "p": "6", "m": 180, "img": "https://murdermysterylog.com/images/km_173.webp", "url": "https://murdermysterylog.com/detail/253", "series": "시인촌기담 · 기계섬기담 시리즈"}, {"t": "기계섬기담", "p": "6", "m": 180, "img": "https://murdermysterylog.com/images/km_172.webp", "url": "https://murdermysterylog.com/detail/254", "series": "시인촌기담 · 기계섬기담 시리즈"}, {"t": "잠자는 연못의 옹주", "p": "6", "m": 180, "img": "https://drive.google.com/thumbnail?id=15HnpE-CuK1ORAQUcGQo97_q1KaTccUBa&sz=w1000", "url": "https://murdermysterylog.com/detail/318"}, {"t": "알바트로스의 황금비", "p": "5~6", "m": 150, "img": "https://murdermysterylog.com/images/mpb_15.webp", "url": "https://murdermysterylog.com/detail/269"}], "five": [{"t": "다니오(DANIO)", "p": "5", "m": 180, "img": "https://murdermysterylog.com/images/km_255.webp", "url": "https://murdermysterylog.com/detail/363"}, {"t": "디어와이", "p": "5", "m": 180, "img": "https://murdermysterylog.com/images/km_256.webp", "url": "https://murdermysterylog.com/detail/364"}, {"t": "마음을 모아 비는 소원", "p": "5", "m": 180, "img": "https://murdermysterylog.com/images/km_188.webp", "url": "https://murdermysterylog.com/detail/271"}, {"t": "퇴사하자마자 하필 이세계 소환된 건에 관하여", "p": "4~5", "m": 150, "img": "https://murdermysterylog.com/images/km_178.webp", "url": "https://murdermysterylog.com/detail/261"}], "extra": [{"t": "시체와 온천", "p": "4~5", "m": 60, "img": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTQhr2aJhe7nupOz-kf_DJNwKEcerhkxS9weSNggFKMg&s=10", "url": "https://murdermysterylog.com/detail/7"}, {"t": "라이노 교수가 아는 다가올 오늘 중의 죽음", "p": "5", "m": 150, "img": "https://murdermysterylog.com/images/ud_8.webp", "url": "https://murdermysterylog.com/detail/76"}, {"t": "죄와 벌의 도서관", "p": "5~6", "m": 150, "img": "https://murdermysterylog.com/images/mpb_6.webp", "url": "https://murdermysterylog.com/detail/5"}]};
   const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const tm=m=>m?(m>=60?Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':''):m+'분'):'';
-  const card=g=>`<a class="pcard" href="${e(g.url)}" target="_blank" rel="noopener"><div class="pimg"><span class="fb"${g.img?' hidden':''}>${e(g.t)}</span>${g.img?`<img src="${e(g.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.previousElementSibling.hidden=false;this.remove()">`:''}</div><div class="pt"><span class="pn">${e(g.t)}</span><span class="pm">${e(g.p)}인 · ${tm(g.m)}</span>${g.series?`<span class="ps">${e(g.series)}</span>`:''}<span class="pl">게임 소개 ↗</span></div></a>`;
-  document.getElementById('pSix').innerHTML=P.six.map(card).join('');
-  document.getElementById('pFive').innerHTML=P.five.map(card).join('');
-  document.getElementById('pExtra').innerHTML=P.extra.map(g=>`<a href="${e(g.url)}" target="_blank" rel="noopener">${e(g.t)}<small>${e(g.p)}인</small></a>`).join('');
+  let votes=[], busy=false;
+  const who=(t,k)=>votes.filter(v=>v.game===t&&v.kind===k).map(v=>v.name);
+  const card=g=>{
+    const me=myName(), w=who(g.t,'want'), p=who(g.t,'played');
+    return `<div class="pcard"><a class="pimg" href="${e(g.url)}" target="_blank" rel="noopener" title="게임 소개 보기"><span class="fb"${g.img?' hidden':''}>${e(g.t)}</span>${g.img?`<img src="${e(g.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.previousElementSibling.hidden=false;this.remove()">`:''}</a>
+      <div class="pt"><span class="pn">${e(g.t)}</span><span class="pm">${e(g.p)}인 · ${tm(g.m)}</span>${g.series?`<span class="ps">${e(g.series)}</span>`:''}
+        <div class="pv"><button type="button" class="vb want${me&&w.includes(me)?' on':''}" data-vg="${e(g.t)}" data-vk="want">🙋 하고 싶어요 <b>${w.length||''}</b></button><button type="button" class="vb played${me&&p.includes(me)?' on':''}" data-vg="${e(g.t)}" data-vk="played">✔ 해봤어요 <b>${p.length||''}</b></button></div>
+        ${w.length?`<span class="vn">하고 싶어요: ${e(w.join(', '))}</span>`:''}${p.length?`<span class="vn">해봤어요: ${e(p.join(', '))}</span>`:''}
+        <a class="pl" href="${e(g.url)}" target="_blank" rel="noopener">게임 소개 ↗</a></div></div>`;
+  };
+  window.renderPicks=function(v){
+    if(v)votes=v;
+    document.getElementById('pSix').innerHTML=P.six.map(card).join('');
+    document.getElementById('pFive').innerHTML=P.five.map(card).join('');
+    document.getElementById('pExtra').innerHTML=P.extra.map(card).join('');
+  };
+  document.getElementById('picks').addEventListener('click',async ev=>{
+    const b=ev.target.closest('button[data-vg]');if(!b||busy)return;
+    const name=myName();
+    if(!name){nameEl.focus();nameEl.scrollIntoView({block:'center'});toast('아래 ‘내 이름’부터 적어주세요');return}
+    busy=true;b.disabled=true;
+    try{const d=await call('vote',b.dataset.vg,name,b.dataset.vk);apply(d);toast(b.classList.contains('on')?'취소했어요':'눌렀어요!')}
+    catch(err){toast(errMsg(err))}
+    finally{busy=false;b.disabled=false}
+  });
+  renderPicks();
 })();
 </script>
 </body>

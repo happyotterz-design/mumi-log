@@ -17,7 +17,8 @@
 // 독립 스크립트로 만들었다면 시트 주소의 /d/ 와 /edit 사이 ID를 넣어주세요.
 const SPREADSHEET_ID = '';
 
-const SHEET = { slots: '날짜', signups: '참여', conf: '설정' };
+const SHEET = { slots: '날짜', signups: '참여', conf: '설정', votes: '투표' };
+const VOTE_HEAD = ['게임', '이름', '종류', '시각'];  // 종류: 하고싶어요 / 해봤어요
 const SLOT_HEAD = ['날짜', '시작', '끝', '게임', '정원', '메모', '상태', 'ID'];
 const SIGN_HEAD = ['ID', '타임ID', '이름', '구분', '메모', '신청시각'];
 const STATUS = ['모집 중', '확정', '취소'];
@@ -35,7 +36,7 @@ function doGet() {
 // GitHub 페이지에서 fetch(POST)로 부를 때
 const API = {
   getData, join, joinMany, leave, leaveMany, updateSignup,
-  saveSlot, deleteSlot, deleteSlots, bulkUpdate, openDates, saveNotice, checkAdmin
+  saveSlot, deleteSlot, deleteSlots, bulkUpdate, openDates, saveNotice, checkAdmin, vote
 };
 function doPost(e) {
   let out;
@@ -146,7 +147,32 @@ function deleteRows_(name, head, rowNums) {
 /* ───────── 읽기 ───────── */
 
 function getData() {
-  return { slots: slotList_(), signups: signList_(), notice: conf_('공지') };
+  return { slots: slotList_(), signups: signList_(), notice: conf_('공지'), votes: voteList_() };
+}
+
+/* ───────── 후보 게임 투표 (하고 싶어요 / 해봤어요) ───────── */
+
+const VOTE_KIND = { want: '하고싶어요', played: '해봤어요' };
+function voteList_() {
+  return rows_(SHEET.votes, VOTE_HEAD).filter(x => str_(x.r[0]) && str_(x.r[1])).map(x => ({
+    game: str_(x.r[0]), name: str_(x.r[1]), kind: str_(x.r[2]) === VOTE_KIND.played ? 'played' : 'want'
+  }));
+}
+// 같은 걸 다시 누르면 취소, 다른 쪽을 누르면 바꿔요 (한 게임에 한 사람은 하나만)
+function vote(game, name, kind) {
+  game = String(game || '').trim().slice(0, 60);
+  if (!game) throw new Error('게임이 없어요.');
+  name = cleanName_(name);
+  const label = VOTE_KIND[kind];
+  if (!label) throw new Error('알 수 없는 투표예요.');
+  return lock_(() => {
+    const sh = sheet_(SHEET.votes, VOTE_HEAD);
+    const mine = rows_(SHEET.votes, VOTE_HEAD).filter(x => str_(x.r[0]) === game && str_(x.r[1]) === name);
+    const same = mine.some(x => str_(x.r[2]) === label);
+    deleteRows_(SHEET.votes, VOTE_HEAD, mine.map(x => x.row));
+    if (!same) sh.appendRow([game, name, label, nowAt_()]);
+    return getData();
+  });
 }
 function checkAdmin(pw) { admin_(pw); return true; }
 
