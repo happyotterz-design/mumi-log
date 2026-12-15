@@ -506,8 +506,8 @@ function renderRecruit(){
   var nw=RECRUIT_NEW&&today<=RECRUIT_NEW.until;
   $("recruit").innerHTML='<div class="recruit-h">🙋 머미 모집판</div>'+
     (nw?'<a class="rnew" href="'+RECRUIT_NEW.url+'" target="_blank" rel="noopener"><span class="nb">NEW 모집</span><span class="nt"><b>'+esc(RECRUIT_NEW.title)+'</b><span>'+esc(RECRUIT_NEW.sub)+'</span></span><span class="go">이름 넣으러 가기 →</span></a>'
-        +'<details class="rold"><summary>지난 모집판 보기</summary>':'')+
-    RECRUIT_BOARDS.map(function(b){
+        :'')+
+    (nw?[]:RECRUIT_BOARDS).map(function(b){
     var open=st[b.key]==="open";
     return '<div class="recruit-row">'+
       '<div class="nmw"><a class="nm" href="'+b.url+'" target="_blank" rel="noopener">'+b.name+' <span style="font-size:12px;color:var(--text3);font-family:inherit;font-weight:400">'+b.sub+' →</span></a>'+
@@ -517,7 +517,7 @@ function renderRecruit(){
       (me?'<button class="rtoggle" data-rkey="'+b.key+'" data-rto="'+(open?"closed":"open")+'">'+(open?"완료로 바꾸기":"모집 중으로 바꾸기")+'</button>'+
           '<button class="rtoggle" data-rnote="'+b.key+'_note">설명 수정</button>':"")+
     '</div>';
-  }).join("")+(nw?'</details>':'');
+  }).join("");
   $("recruit").querySelectorAll("[data-rkey]").forEach(function(btn){
     btn.onclick=function(){
       btn.disabled=true;btn.textContent="바꾸는 중…";
