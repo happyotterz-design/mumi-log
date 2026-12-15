@@ -402,7 +402,12 @@ function apply(d){
   var t=new Date();
   $("syncAt").textContent="마지막 동기화 "+("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+" · ⟳ 눌러서 새로고침";
   renderAll(); if(openGameId) renderModalGame();
+  /* 다른 페이지에서 ?g=작품ID 로 들어오면 그 작품 설명을 바로 열기 */
+  if(!deepOpened){deepOpened=true;
+    var m=(location.search+location.hash).match(/[?#&]g=([\w-]+)/);
+    if(m&&(data.games||[]).some(function(x){return x.id===m[1];}))openGame(m[1]);}
 }
+var deepOpened=false;
 function fail(e){setBusy(false);alert("서버랑 연결이 안 됐어 😢\n"+(e&&e.message?e.message:e));}
 
 function load(){ call("getAll").then(apply).catch(fail); }
