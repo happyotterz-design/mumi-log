@@ -551,8 +551,9 @@ function render(force){
   let html='',lastMonth='';
   for(const [m,arr] of weeks){
     const d0=parse(m),d4=new Date(d0);d4.setDate(d4.getDate()+4);
-    const mm=d0.getFullYear()+'-'+(d4.getMonth()+1);
-    if(mm!==lastMonth){html+=`<h2 class="mhead">${d4.getMonth()+1}월</h2>`;lastMonth=mm}
+    // 그 주에 실제로 열린 첫 날짜의 달로 묶기 (12/28~31만 열린 주는 12월)
+    const f0=parse(arr[0].date), mm=f0.getFullYear()+'-'+(f0.getMonth()+1);
+    if(mm!==lastMonth){html+=`<h2 class="mhead">${f0.getMonth()+1}월</h2>`;lastMonth=mm}
     const cols=[];
     for(let i=0;i<5;i++){
       const d=new Date(d0);d.setDate(d.getDate()+i);const ds=ymd(d);
