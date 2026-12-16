@@ -38,7 +38,7 @@ function doGet() {
 // GitHub 페이지에서 fetch(POST)로 부를 때
 const API = {
   getData, join, joinMany, leave, leaveMany, updateSignup,
-  saveSlot, deleteSlot, deleteSlots, bulkUpdate, openDates, saveNotice, checkAdmin, vote
+  saveSlot, deleteSlot, deleteSlots, bulkUpdate, openDates, saveNotice, checkAdmin, vote, boardInfo
 };
 function doPost(e) {
   let out;
@@ -178,6 +178,8 @@ function vote(game, name, kind) {
   });
 }
 function checkAdmin(pw) { admin_(pw); return true; }
+// 어느 모집판(시트 탭 묶음)으로 연결됐는지 — 새 모집판이 엉뚱한 탭에 쓰지 않게 확인용
+function boardInfo() { return { board: Object.keys(BOARDS).find(k => BOARDS[k] === SHEET) || 'main' }; }
 
 /* ───────── 참여 ───────── */
 

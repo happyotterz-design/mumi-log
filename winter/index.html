@@ -467,7 +467,16 @@ const K_NAME='winter-mumi-name', K_PW='winter-mumi-pw';
 /* 데이터는 수도여고 모집판과 같은 Apps Script 웹앱을 쓰지만, board:'winter'로 시트 탭(겨울_날짜·겨울_참여·겨울_설정)이 완전히 따로예요 */
 const API_URL='https://script.google.com/macros/s/AKfycby3JaCjrcp_G-sdqXBhvJMavxB1kLKFqlpjsGgjtO_JHbumAg-p6TMAnoPmM4b7iIJQkA/exec';
 const inGas=false, BOARD='winter';
+/* 서버가 겨울 탭으로 연결된 게 확인돼야만 읽고 쓰기 (다른 모집판 데이터에 섞이지 않게) */
+let boardOK=false;
 function call(fn,...args){
+  if(boardOK)return rawCall(fn,...args);
+  return rawCall('boardInfo').catch(()=>null).then(r=>{
+    if(!r||r.board!==BOARD)throw new Error('모집판 준비 중이에요. 곧 열려요!');
+    boardOK=true;return rawCall(fn,...args);
+  });
+}
+function rawCall(fn,...args){
   if(inGas)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
   if(!API_URL)return Promise.reject(new Error('아직 연결 전이에요 (Apps Script 주소 필요)'));
   return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args,board:BOARD})})
@@ -482,7 +491,7 @@ function apply(data){
 }
 async function refresh(){
   try{apply(await call('getData'))}
-  catch(e){if(!loaded)$('#list').innerHTML=`<div class="blank">${!inGas&&!API_URL?'모집판 준비 중이에요. 곧 열려요!':'불러오지 못했어요. 새로고침 해주세요.'}</div>`}
+  catch(e){if(!loaded)$('#list').innerHTML=`<div class="blank">${!boardOK?'모집판 준비 중이에요. 곧 열려요!':'불러오지 못했어요. 새로고침 해주세요.'}</div>`}
 }
 
 /* 이름 기억 */
