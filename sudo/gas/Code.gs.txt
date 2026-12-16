@@ -17,7 +17,9 @@
 // 독립 스크립트로 만들었다면 시트 주소의 /d/ 와 /edit 사이 ID를 넣어주세요.
 const SPREADSHEET_ID = '';
 
-const SHEET = { slots: '날짜', signups: '참여', conf: '설정', votes: '투표' };
+let SHEET = { slots: '날짜', signups: '참여', conf: '설정', votes: '투표' };
+// 다른 모집판(예: 1월 한겨울 사건의집)은 같은 웹앱을 쓰되 시트 탭을 따로 씀
+const BOARDS = { winter: { slots: '겨울_날짜', signups: '겨울_참여', conf: '겨울_설정', votes: '겨울_투표' } };
 const VOTE_HEAD = ['게임', '이름', '종류', '시각'];  // 종류: 하고싶어요 / 해봤어요
 const SLOT_HEAD = ['날짜', '시작', '끝', '게임', '정원', '메모', '상태', 'ID'];
 const SIGN_HEAD = ['ID', '타임ID', '이름', '구분', '메모', '신청시각'];
@@ -42,6 +44,7 @@ function doPost(e) {
   let out;
   try {
     const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (req.board && BOARDS[req.board]) SHEET = BOARDS[req.board];
     const fn = API[req.fn];
     if (!fn) throw new Error('알 수 없는 요청이에요.');
     out = { ok: true, data: fn.apply(null, req.args || []) };
