@@ -57,8 +57,13 @@ h1{margin:2px 0 4px;font-family:var(--display);font-weight:700;font-size:clamp(3
 .feature .fdesc{margin:0;line-height:1.65;font-size:14.5px}
 .feature .fdesc b{background:var(--warn-soft);padding:0 4px;border-radius:3px}
 .feature .fchar{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:12px;text-align:center}
-.feature .fchar p{margin:0 0 10px;font-family:var(--display);font-weight:700;font-size:18px}
-.feature .fchar img{width:min(420px,100%);border-radius:10px;display:block;margin:0 auto}
+.feature .fchar>p{margin:0 0 10px;font-family:var(--display);font-weight:700;font-size:18px}
+.feature .fchar .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px;margin:0 auto}
+.feature .fchar figure{margin:0}
+.feature .fchar figcaption{font-size:13.5px;font-weight:700;margin-bottom:6px}
+.feature .fchar figcaption span{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+.feature .fchar img{width:100%;border-radius:10px;display:block}
+@media (max-width:560px){.feature .fchar .pair{gap:8px}.feature .fchar figcaption{font-size:12.5px}}
 .feature .fprev{margin:8px 0 0;font-size:13px;color:var(--muted)}
 .feature .fprev a{color:var(--accent)}
 @media (max-width:560px){.feature{grid-template-columns:96px 1fr;gap:12px;padding:14px}.feature .fs{min-width:78px;padding:6px 8px}.feature .fs b{font-size:19px}}
@@ -358,8 +363,17 @@ ol.names .tag.bk{border-style:dashed}
       <p class="fprev">전작 평점 · 머미로그 4.0 · 마다미스 4.2 · 우리 4.0 (후기 4개) · <a href="https://happyotterz-design.github.io/mumi-log/?g=9765f2693dc4" target="_blank" rel="noopener">우리 후기 보기 ↗</a></p>
     </div>
     <div class="fchar">
-      <p>🧟 전에 했던 캐릭터 기억나시나요?</p>
-      <img src="prev-characters.jpg" alt="「머더 미스터리 오브 더 데드」 캐릭터 — 아키라(전직 경찰), 카즈키(전직 미용사), 사토시(전직 간호과 학생), 타마미(전 대학생), 나기사(카즈키의 연인), 하루(전 여고생), 마에조노(전직 목수), 야에코(제약 회사 연구원)" loading="lazy">
+      <p>🧟 전에 했던 캐릭터 기억나시나요? 이번엔 이 캐릭터들이에요!</p>
+      <div class="pair">
+        <figure>
+          <figcaption>지난번 캐릭터<span>「오브 더 데드」</span></figcaption>
+          <a href="prev-characters.jpg" target="_blank" rel="noopener"><img src="prev-characters.jpg" alt="「머더 미스터리 오브 더 데드」 캐릭터 — 아키라(전직 경찰), 카즈키(전직 미용사), 사토시(전직 간호과 학생), 타마미(전 대학생), 나기사(카즈키의 연인), 하루(전 여고생), 마에조노(전직 목수), 야에코(제약 회사 연구원)" loading="lazy"></a>
+        </figure>
+        <figure>
+          <figcaption>이번 캐릭터<span>「오브 더 데드 제로」</span></figcaption>
+          <a href="new-characters.jpg" target="_blank" rel="noopener"><img src="new-characters.jpg" alt="「머더 미스터리 오브 더 데드 제로」 등장인물 — 파파, 도터, 엘리트, 메이드, 쿡, 보이, 리틀걸, 가드" loading="lazy"></a>
+        </figure>
+      </div>
     </div>
   </section>
 
