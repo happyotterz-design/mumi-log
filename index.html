@@ -65,6 +65,9 @@ button.icon{padding:8px 10px;line-height:1}
 .stat .v small{font-size:12px;font-weight:400;color:var(--text3);font-family:inherit}
 
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.hidelent{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer;user-select:none;white-space:nowrap}
+.hidelent input{margin:0;accent-color:var(--accent);width:15px;height:15px}
+.hidelent.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600}
 input[type=text],input[type=number],select,textarea{font-family:inherit;font-size:14px;color:var(--text);
   background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 11px;outline:none;transition:.15s;width:100%}
 input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
@@ -342,6 +345,9 @@ html.embed .overlay{background:transparent}
       <option value="6">6명 가능</option><option value="7">7명 가능</option>
       <option value="8">8명 가능</option><option value="9">9명+ 가능</option>
     </select>
+    <label class="hidelent" id="hideLentWrap" title="빌려줘서 지금 집에 없는 작품은 목록에서 뺍니다">
+      <input type="checkbox" id="hideLent"><span>🚚 대여 중 제외</span>
+    </label>
     <select id="sortBy">
       <option value="rating">우리 평점순</option>
       <option value="recent">최근 등록순</option>
@@ -370,7 +376,7 @@ var API_URL="https://script.google.com/macros/s/AKfycbzwd3aHKjGCGRiB1ROboQ98_JS8
 
 var data={games:[],reviews:[]}, loaded=false, busy=false;
 var tab="log", editingReview=null, openGameId=null;
-var filters={q:"",players:"",sort:"rating",owner:""};
+var filters={q:"",players:"",sort:"rating",owner:"",hideLent:false};
 var myName=ls("mumi_nick")||"";
 
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
@@ -487,6 +493,7 @@ document.querySelectorAll(".tab").forEach(function(t){
     $("q").placeholder=tab==="lent"?"빌려간 사람 이름으로 검색":"제목 · 태그 검색";
     filters.owner="";
     $("toolbar").style.display=tab==="people"?"none":"flex";
+    $("hideLentWrap").style.display=tab==="lent"?"none":"";
     renderAll();};
 });
 $("btnRefresh").onclick=function(){toast("새로고침 중…");load();};
@@ -753,6 +760,7 @@ function renderList(){
   }
   if(filters.players){var n=+filters.players;
     out=out.filter(function(g){var mn=g.minP||0,mx=g.maxP||99;return n>=9?mx>=9:(mn<=n&&mx>=n);});}
+  if(filters.hideLent&&tab!=="lent")out=out.filter(function(g){return !String(g.lentTo||"").trim();});
   if(filters.q&&tab==="lent"){var lq=filters.q.toLowerCase();
     out=out.filter(function(g){return borrowersOf(g).join(" ").toLowerCase().indexOf(lq)>=0;});}
   else if(filters.q){var q=filters.q.toLowerCase();
@@ -816,6 +824,14 @@ function renderList(){
 }
 $("q").oninput=function(){filters.q=this.value.trim();renderList();};
 $("fPlayers").onchange=function(){filters.players=this.value;renderList();};
+/* 대여 중 제외: 체크하면 지금 빌려준 작품은 목록에서 빠짐 (이 브라우저에서 기억) */
+filters.hideLent=ls("mumi_hide_lent")==="1";
+$("hideLent").checked=filters.hideLent;
+$("hideLentWrap").classList.toggle("on",filters.hideLent);
+$("hideLent").onchange=function(){
+  filters.hideLent=this.checked;ls("mumi_hide_lent",this.checked?"1":"0");
+  $("hideLentWrap").classList.toggle("on",this.checked);renderList();
+};
 $("sortBy").onchange=function(){filters.sort=this.value;renderList();};
 $("list").onclick=function(e){var c=e.target.closest("[data-open]");if(c)openGame(c.dataset.open);};
 
