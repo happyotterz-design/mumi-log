@@ -43,6 +43,22 @@ h1{margin:2px 0 4px;font-family:var(--display);font-weight:700;font-size:clamp(3
 .place a:hover{border-bottom-color:var(--accent)}
 .place a.sub2{font-weight:500;font-size:13px;border-bottom-width:1px}
 .place span{color:var(--muted);font-size:13.5px}
+.feature{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:start;background:var(--paper);border:2px solid var(--accent);border-radius:12px;padding:16px 18px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.feature .fimg{display:block;border-radius:8px;overflow:hidden;background:var(--accent-soft);aspect-ratio:3/4}
+.feature .fimg img{width:100%;height:100%;object-fit:cover;display:block}
+.feature .ftag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--paper);background:var(--stop);border-radius:6px;padding:2px 8px}
+.feature h2{margin:6px 0 4px;font-family:var(--display);font-size:clamp(21px,4.5vw,28px);line-height:1.25}
+.feature .fmeta{margin:0;color:var(--muted);font-size:14px}
+.feature .fstats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.feature .fs{background:var(--bg);border-radius:10px;padding:8px 12px;min-width:92px;text-align:center;text-decoration:none;color:var(--ink)}
+.feature .fs span{display:block;font-size:12px;color:var(--muted)}
+.feature .fs b{font-family:var(--display);font-size:22px}
+.feature .fs i{display:block;font-style:normal;font-size:11.5px;color:var(--stop)}
+.feature .fdesc{margin:0;line-height:1.65;font-size:14.5px}
+.feature .fdesc b{background:var(--warn-soft);padding:0 4px;border-radius:3px}
+.feature .fprev{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.feature .fprev a{color:var(--accent)}
+@media (max-width:560px){.feature{grid-template-columns:96px 1fr;gap:12px;padding:14px}.feature .fs{min-width:78px;padding:6px 8px}.feature .fs b{font-size:19px}}
 .notice{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
 .notice h2{margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--accent)}
 .notice .text{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -325,6 +341,21 @@ ol.names .tag.bk{border-style:dashed}
     <a class="log big" href="https://happyotterz-design.github.io/mumi-log/" target="_blank" rel="noopener"><strong>머미 로그 ↗</strong><span>작품 후기 보기 · 후기 쓰기</span><em>대여 가능! 연락 주세요</em></a>
   </header>
 
+  <section class="feature" aria-label="1월에 할 게임">
+    <a class="fimg" href="https://happyotterz-design.github.io/mumi-log/?g=ad9822212c7a" target="_blank" rel="noopener" title="머미 로그에서 보기"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeWbyxfOw5yS0J50ShpPlRmgIc8Zy5DtHz0AdLAxre_Q&s=10" alt="머더미스터리 오브 더 데드 제로" referrerpolicy="no-referrer"></a>
+    <div>
+      <span class="ftag">1월에 할 게임</span>
+      <h2>머더미스터리 오브 더 데드 제로</h2>
+      <p class="fmeta">7~8인 · 약 3시간</p>
+      <div class="fstats">
+        <a class="fs" href="https://murdermysterylog.com/detail/320" target="_blank" rel="noopener"><span>머미로그</span><b>3.7</b><i>보러가기 ↗</i></a>
+        <a class="fs" href="https://mdms.jp/scenarios/5175" target="_blank" rel="noopener"><span>마다미스</span><b>4.1</b><i>보러가기 ↗</i></a>
+      </div>
+      <p class="fdesc">지난번에 했던 좀비 머미 <b>「머더 미스터리 오브 더 데드」의 후속편</b>이에요. 전작보다 <b>더 재미있다</b>는 평이 있어요!</p>
+      <p class="fprev">전작 평점 · 머미로그 4.0 · 마다미스 4.2 · 우리 4.0 (후기 4개) · <a href="https://happyotterz-design.github.io/mumi-log/?g=9765f2693dc4" target="_blank" rel="noopener">우리 후기 보기 ↗</a></p>
+    </div>
+  </section>
+
   <section class="notice" id="notice" hidden></section>
 
   <section class="me">
@@ -444,7 +475,7 @@ ol.names .tag.bk{border-style:dashed}
 
 <script>
 const DOW=['일','월','화','수','목','금','토'];
-const MIN_PLAYERS=4, MAX_PLAYERS=9;
+const MIN_PLAYERS=7, MAX_PLAYERS=9;
 const CAP_OPTIONS=['',4,5,6,7,8,9];
 const capLabel=c=>c?c+'인':'미정 (멤버 보고)';
 let slots=[], signups=[], notice='', loaded=false;
