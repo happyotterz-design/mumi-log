@@ -63,7 +63,19 @@ h1{margin:2px 0 4px;font-family:var(--display);font-weight:700;font-size:clamp(3
 .feature .fchar figcaption{font-size:13.5px;font-weight:700;margin-bottom:6px}
 .feature .fchar figcaption span{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
 .feature .fchar img{width:100%;border-radius:10px;display:block}
-@media (max-width:560px){.feature .fchar .pair{gap:8px}.feature .fchar figcaption{font-size:12.5px}}
+@media (max-width:560px){.feature .fchar .pair{grid-template-columns:1fr;gap:14px}.feature .fchar figcaption{font-size:12.5px}}
+.claim{text-align:left;display:flex;flex-direction:column;gap:8px;min-width:0}
+.claim p{margin:0}
+.claim .cdue{font-weight:700;font-size:14.5px;color:var(--stop)}
+.claim .cfoot{font-size:12.5px;color:var(--muted)}
+.claim ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.claim li{display:flex;align-items:center;gap:8px;min-height:46px;border:1px solid var(--line);border-left:7px solid var(--c);border-radius:8px;padding:4px 8px 4px 10px;background:var(--bg)}
+.claim .cn{flex:none;width:4em;font-weight:700;font-size:15px}
+.claim input{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--paper);border-radius:6px;padding:6px 8px;font-size:16px}
+.claim li .btn{flex:none;padding:6px 12px;font-size:14px}
+.claim .who{flex:1;min-width:0;font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.claim .open{flex:1;color:var(--muted);font-size:14px}
+.claim li.taken{background:var(--accent-soft)}
 .feature .fprev{margin:8px 0 0;font-size:13px;color:var(--muted)}
 .feature .fprev a{color:var(--accent)}
 @media (max-width:560px){.feature{grid-template-columns:96px 1fr;gap:12px;padding:14px}.feature .fs{min-width:78px;padding:6px 8px}.feature .fs b{font-size:19px}}
@@ -344,10 +356,12 @@ ol.names .tag.bk{border-style:dashed}
     <div>
       <p class="eyebrow">MURDER MYSTERY · 1월 방학 머미</p>
       <h1>한겨울 사건의집 머미</h1>
-      <p class="place">📍 <a href="https://naver.me/GreHBT20" target="_blank" rel="noopener">홍대 한겨울 사건의집 ↗</a> <span>서교동 파티룸 · 1/4(월)~1/8(금) · 13:00~18:00 · <a class="sub2" href="https://www.spacecloud.kr/host/1765416552" target="_blank" rel="noopener">스페이스클라우드</a></span></p>
+      <p class="place">📍 <a href="https://naver.me/GreHBT20" target="_blank" rel="noopener">홍대 한겨울 사건의집 ↗</a> <span>서교동 파티룸 · 1/6(수) · 13:00~18:00 · <a class="sub2" href="https://www.spacecloud.kr/host/1765416552" target="_blank" rel="noopener">스페이스클라우드</a></span></p>
     </div>
     <a class="log big" href="https://happyotterz-design.github.io/mumi-log/" target="_blank" rel="noopener"><strong>머미 로그 ↗</strong><span>작품 후기 보기 · 후기 쓰기</span><em>대여 가능! 연락 주세요</em></a>
   </header>
+
+  <section class="notice" id="notice" hidden></section>
 
   <section class="feature" aria-label="1월에 할 게임">
     <a class="fimg" href="https://happyotterz-design.github.io/mumi-log/?g=ad9822212c7a" target="_blank" rel="noopener" title="머미 로그에서 보기"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeWbyxfOw5yS0J50ShpPlRmgIc8Zy5DtHz0AdLAxre_Q&s=10" alt="머더미스터리 오브 더 데드 제로" referrerpolicy="no-referrer"></a>
@@ -356,28 +370,26 @@ ol.names .tag.bk{border-style:dashed}
       <h2>머더미스터리 오브 더 데드 제로</h2>
       <p class="fmeta">7~8인 · 약 3시간</p>
       <div class="fstats">
-        <a class="fs" href="https://murdermysterylog.com/detail/320" target="_blank" rel="noopener"><span>머미로그</span><b>3.7</b><i>보러가기 ↗</i></a>
+        <a class="fs" href="https://murdermysterylog.com/detail/320" target="_blank" rel="noopener"><span>머미로그</span><b>3.8</b><i>보러가기 ↗</i></a>
         <a class="fs" href="https://mdms.jp/scenarios/5175" target="_blank" rel="noopener"><span>마다미스</span><b>4.1</b><i>보러가기 ↗</i></a>
       </div>
       <p class="fdesc">지난번에 했던 좀비 머미 <b>「머더 미스터리 오브 더 데드」의 후속편</b>입니다! 전작보다 <b>더 재미있다</b>는 평이 있습니다.</p>
       <p class="fprev">전작 평점 · 머미로그 4.0 · 마다미스 4.2 · 우리 4.0 (후기 4개) · <a href="https://happyotterz-design.github.io/mumi-log/?g=9765f2693dc4" target="_blank" rel="noopener">우리 후기 보기 ↗</a></p>
     </div>
     <div class="fchar">
-      <p>🧟 전에 했던 캐릭터 기억나시나요? 이번엔 이 캐릭터들이에요!</p>
+      <p>🧟 하고 싶은 캐릭터 옆에 내 이름을 써주세요!</p>
       <div class="pair">
         <figure>
-          <figcaption>지난번 캐릭터<span>「오브 더 데드」</span></figcaption>
-          <a href="prev-characters.jpg" target="_blank" rel="noopener"><img src="prev-characters.jpg" alt="「머더 미스터리 오브 더 데드」 캐릭터 — 아키라(전직 경찰), 카즈키(전직 미용사), 사토시(전직 간호과 학생), 타마미(전 대학생), 나기사(카즈키의 연인), 하루(전 여고생), 마에조노(전직 목수), 야에코(제약 회사 연구원)" loading="lazy"></a>
+          <a href="new-characters.jpg" target="_blank" rel="noopener"><img src="new-characters.jpg" alt="「머더 미스터리 오브 더 데드 제로」 등장인물 — 파파, 도터, 엘리트, 메이드, 쿡, 보이, 리틀걸, 가드"></a>
         </figure>
-        <figure>
-          <figcaption>이번 캐릭터<span>「오브 더 데드 제로」</span></figcaption>
-          <a href="new-characters.jpg" target="_blank" rel="noopener"><img src="new-characters.jpg" alt="「머더 미스터리 오브 더 데드 제로」 등장인물 — 파파, 도터, 엘리트, 메이드, 쿡, 보이, 리틀걸, 가드" loading="lazy"></a>
-        </figure>
+        <div class="claim" id="claim" aria-label="캐릭터 선점">
+          <p class="cdue" id="claimDue">⏰ 오늘(12/31) 저녁 6시 마감 · 선착순</p>
+          <ul id="claimList"></ul>
+          <p class="cfoot">마감까지 안 고르신 분은 남은 캐릭터 중에서 랜덤으로 배부해 드려요 🎲</p>
+        </div>
       </div>
     </div>
   </section>
-
-  <section class="notice" id="notice" hidden></section>
 
   <section class="me">
     <label for="myName">내 이름</label>
@@ -546,6 +558,65 @@ async function refresh(){
   try{apply(await call('getData'))}
   catch(e){if(!loaded)$('#list').innerHTML=`<div class="blank">${!boardOK?'모집판 준비 중이에요. 곧 열려요!':'불러오지 못했어요. 새로고침 해주세요.'}</div>`}
 }
+
+/* 캐릭터 선점 — 겨울_투표 탭에 '캐릭터:파파 / 이름'으로 저장. 같은 캐릭터는 먼저 저장된 줄이 주인 */
+const CHARS=[['파파','#8a6a58'],['도터','#e27a98'],['엘리트','#2f5b95'],['메이드','#a14a8c'],['쿡','#9a9da1'],['보이','#d9683a'],['리틀걸','#e5a92c'],['가드','#3f7a4a']];
+const CLAIM_SLOT='2027-01-06', CLAIM_END=new Date('2026-12-31T18:00:00+09:00');
+let claims={}, claimBusy=false, claimArmed=null;
+const claimMap=votes=>{const m={};for(const v of votes||[]){const c=/^캐릭터:(.+)$/.exec(v.game);if(c&&!m[c[1]])m[c[1]]=v.name}return m};
+const claimClosed=()=>Date.now()>=CLAIM_END.getTime();
+function renderClaims(){
+  const box=$('#claimList'),closed=claimClosed(),typed={},ae=document.activeElement;
+  if(!claimBusy&&ae&&ae.tagName==='INPUT'&&box.contains(ae))return;
+  box.querySelectorAll('input').forEach(i=>typed[i.dataset.c]=i.value);
+  if(closed)$('#claimDue').textContent='⏰ 선점이 마감됐어요';
+  box.innerHTML=CHARS.map(([c,col])=>{
+    const w=claims[c];
+    const right=w?`<span class="who">${esc(w)}</span>${closed?'':`<button class="mini x${claimArmed===c?' armed':''}" type="button" data-undo="${c}" aria-label="${c} 선점 취소">${claimArmed===c?'정말 취소':'취소'}</button>`}`
+      :closed?'<span class="open">랜덤 배부 예정 🎲</span>'
+      :`<input type="text" data-c="${c}" maxlength="20" placeholder="내 이름 쓰기" aria-label="${c} 맡을 사람 이름" value="${esc(typed[c]||'')}"${loaded?'':' disabled'}><button class="btn" type="button" data-claim="${c}"${loaded&&!claimBusy?'':' disabled'}>선점</button>`;
+    return `<li class="${w?'taken':''}" style="--c:${col}"><span class="cn">${c}</span>${right}</li>`;
+  }).join('');
+}
+window.renderPicks=votes=>{if(votes)claims=claimMap(votes);renderClaims()};
+async function claim(c){
+  if(claimBusy)return;
+  const el=$(`#claimList input[data-c="${c}"]`),name=el?el.value.trim():'';
+  if(!name){if(el)el.focus();toast('이름을 써주세요');return}
+  if(claimClosed()){renderClaims();toast('선점이 마감됐어요');return}
+  const members=bySlot(CLAIM_SLOT).go.map(x=>x.name);
+  if(!members.includes(name)){toast('명단에 있는 이름으로 써주세요: '+members.join(', '));return}
+  claimBusy=true;const btn=$(`[data-claim="${c}"]`);if(btn){btn.disabled=true;btn.textContent='저장 중…'}
+  try{
+    // 누르기 직전 상태를 다시 읽어 이미 찬 자리면 멈춤
+    let d=await call('getData'),m=claimMap(d.votes);
+    if(m[c]){el.value='';apply(d);toast(m[c]===name?'이미 선점했어요':`앗, ${c} 자리는 ${m[c]}님이 먼저 선점했어요`);return}
+    const old=CHARS.map(x=>x[0]).filter(x=>x!==c&&m[x]===name);
+    d=await call('vote','캐릭터:'+c,name,'want');
+    if(claimMap(d.votes)[c]!==name){
+      const w=claimMap(d.votes)[c];
+      if((d.votes||[]).some(v=>v.game==='캐릭터:'+c&&v.name===name))d=await call('vote','캐릭터:'+c,name,'want');
+      el.value='';apply(d);toast(w?`앗, ${c} 자리는 ${w}님이 먼저 선점했어요`:'저장이 안 됐어요. 다시 해주세요.');return;
+    }
+    for(const o of old)d=await call('vote','캐릭터:'+o,name,'want');
+    el.value='';apply(d);toast(old.length?`${name}님, ${old[0]} → ${c} 변경 완료!`:`${name}님, ${c} 선점 완료!`);
+  }catch(err){toast(errMsg(err))}
+  finally{claimBusy=false;if(document.activeElement&&$('#claimList').contains(document.activeElement))document.activeElement.blur();renderClaims()}
+}
+async function unclaim(c){
+  if(claimBusy)return;
+  if(claimArmed!==c){claimArmed=c;renderClaims();setTimeout(()=>{if(claimArmed===c){claimArmed=null;renderClaims()}},4000);return}
+  claimArmed=null;claimBusy=true;
+  try{
+    let d=await call('getData');const w=claimMap(d.votes)[c];
+    if(w&&w===claims[c])d=await call('vote','캐릭터:'+c,w,'want');
+    apply(d);toast(`${c} 선점을 취소했어요`);
+  }catch(err){toast(errMsg(err))}
+  finally{claimBusy=false;renderClaims()}
+}
+$('#claimList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.claim?claim(b.dataset.claim):b.dataset.undo&&unclaim(b.dataset.undo)});
+$('#claimList').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.dataset.c)claim(e.target.dataset.c)});
+renderClaims();
 
 /* 이름 기억 */
 const nameEl=$('#myName');
