@@ -74,9 +74,11 @@ h1{margin:2px 0 4px;font-family:var(--display);font-weight:700;font-size:clamp(3
 .claim .cdue{font-weight:700;font-size:14.5px;color:var(--stop)}
 .claim .cfoot{font-size:12.5px;color:var(--muted)}
 .claim ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.claim li{display:flex;align-items:center;gap:8px;min-height:46px;border:1px solid var(--line);border-left:7px solid var(--c);border-radius:8px;padding:4px 8px 4px 10px;background:var(--bg)}
+.claim .cd{flex-basis:100%;font-size:12.5px;line-height:1.5;color:var(--muted);word-break:keep-all}
+.claim .cd b{color:var(--ink);margin-right:4px}
+.claim li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:46px;border:1px solid var(--line);border-left:7px solid var(--c);border-radius:8px;padding:6px 8px 7px 10px;background:var(--bg)}
 .claim .cn{flex:none;width:4em;font-weight:700;font-size:15px}
-.claim input{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--paper);border-radius:6px;padding:6px 8px;font-size:16px}
+.claim input{flex:1 1 0;width:0;min-width:0;border:1.5px solid var(--line);background:var(--paper);border-radius:6px;padding:6px 8px;font-size:16px}
 .claim li .btn{flex:none;padding:6px 12px;font-size:14px}
 .claim .who{flex:1;min-width:0;font-weight:700;font-size:16px;overflow-wrap:anywhere}
 .claim .open{flex:1;color:var(--muted);font-size:14px}
@@ -574,6 +576,16 @@ async function refresh(){
 /* 캐릭터 선점 — 겨울_투표 탭에 '캐릭터:파파 / 이름'으로 저장. 같은 캐릭터는 먼저 저장된 줄이 주인 */
 const CHARS=[['파파','#8a6a58'],['도터','#e27a98'],['엘리트','#2f5b95'],['메이드','#a14a8c'],['쿡','#9a9da1'],['보이','#d9683a'],['리틀걸','#e5a92c'],['가드','#3f7a4a']];
 const CLAIM_SLOT='2027-01-06', CLAIM_END=new Date('2026-12-31T18:00:00+09:00');
+const CDESC={
+  '파파':['40대 중반 · 남','호숫가 별장의 주인인 자산가. 일찍 은퇴하고 딸과 여유롭게 지내는 중'],
+  '도터':['10대 중반 · 여','파파가 아끼는 딸. 두 달 전 별장에 와서 학교 대신 집에서 공부해요'],
+  '엘리트':['30대 중반 · 남','고급 정장에 날카로운 눈매. 파파에게도 거만한 정체불명의 남자'],
+  '메이드':['20대 초반 · 여','깔끔한 성격의 별장 살림꾼. 도터의 교육 담당을 자처하는 쿡의 언니'],
+  '쿡':['20대 초반 · 여','요리 솜씨가 끝내주는 별장 요리사. 메이드의 여동생'],
+  '보이':['10대 중반 · 남','“좀비가 온다!”고 외치는 마을의 개구쟁이. 리틀걸의 오빠'],
+  '리틀걸':['10대 초반 · 여','보이의 얌전한 여동생. 전날 다리를 다쳐 별장으로 옮겨졌어요'],
+  '가드':['20대 후반 · 남','할아버지 때부터 3대째 마을과 호수를 지키는 과묵한 경비대원']
+};
 let claims={}, claimBusy=false, claimArmed=null;
 const claimMap=votes=>{const m={};for(const v of votes||[]){const c=/^캐릭터:(.+)$/.exec(v.game);if(c&&!m[c[1]])m[c[1]]=v.name}return m};
 const claimClosed=()=>Date.now()>=CLAIM_END.getTime();
@@ -587,7 +599,7 @@ function renderClaims(){
     const right=w?`<span class="who">${esc(w)}</span>${closed?'':`<button class="mini x${claimArmed===c?' armed':''}" type="button" data-undo="${c}" aria-label="${c} 선점 취소">${claimArmed===c?'정말 취소':'취소'}</button>`}`
       :closed?'<span class="open">랜덤 배부 예정 🎲</span>'
       :`<input type="text" data-c="${c}" maxlength="20" placeholder="내 이름 쓰기" aria-label="${c} 맡을 사람 이름" value="${esc(typed[c]||'')}"${loaded?'':' disabled'}><button class="btn" type="button" data-claim="${c}"${loaded&&!claimBusy?'':' disabled'}>선점</button>`;
-    return `<li class="${w?'taken':''}" style="--c:${col}"><span class="cn">${c}</span>${right}</li>`;
+    return `<li class="${w?'taken':''}" style="--c:${col}"><span class="cn">${c}</span>${right}<p class="cd"><b>${CDESC[c][0]}</b> ${CDESC[c][1]}</p></li>`;
   }).join('');
 }
 window.renderPicks=votes=>{if(votes)claims=claimMap(votes);renderClaims()};
