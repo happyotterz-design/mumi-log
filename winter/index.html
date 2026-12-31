@@ -69,6 +69,9 @@ h1{margin:2px 0 4px;font-family:var(--display);font-weight:700;font-size:clamp(3
 .fstory p{margin:0 0 14px}
 .fstory b{color:#f0776b}
 .fstory .end{margin:0;font-size:17px;font-weight:700}
+.feature .fchar .pair{grid-template-columns:1fr;max-width:900px;gap:14px}
+.feature .fchar .pair figure{max-width:420px;margin:0 auto}
+@media (min-width:761px){.claim ul#claimList{display:grid;grid-template-columns:1fr 1fr;gap:10px}.claim li{align-content:flex-start}.claim .cdue,.claim .cfoot{text-align:center}}
 .claim{text-align:left;display:flex;flex-direction:column;gap:8px;min-width:0}
 .claim p{margin:0}
 .claim .cdue{font-weight:700;font-size:14.5px;color:var(--stop)}
@@ -577,14 +580,14 @@ async function refresh(){
 const CHARS=[['파파','#8a6a58'],['도터','#e27a98'],['엘리트','#2f5b95'],['메이드','#a14a8c'],['쿡','#9a9da1'],['보이','#d9683a'],['리틀걸','#e5a92c'],['가드','#3f7a4a']];
 const CLAIM_SLOT='2027-01-06', CLAIM_END=new Date('2026-12-31T18:00:00+09:00');
 const CDESC={
-  '파파':['40대 중반 · 남','호숫가 별장의 주인인 자산가. 일찍 은퇴하고 두 달 전부터 사랑하는 딸 도터와 유유자적 지내는 중'],
-  '도터':['10대 중반 · 여','파파의 딸. 두 달 전 별장으로 이사 와서, 학교 대신 파파에게 홈스쿨링을 받아요'],
-  '엘리트':['30대 중반 · 남','고급 정장에 날카로운 눈매. 파파에게도 거만한 정체불명의 남자'],
-  '메이드':['20대 초반 · 여','깔끔한 성격의 별장 살림꾼. 도터의 교육 담당을 자처하는 쿡의 언니'],
-  '쿡':['20대 초반 · 여','요리 솜씨가 끝내주는 별장 요리사. 메이드의 여동생'],
-  '보이':['10대 중반 · 남','“좀비가 나타났다!”며 소란을 피우는 시골 마을 개구쟁이. 리틀걸의 오빠'],
-  '리틀걸':['10대 초반 · 여','보이의 얌전한 여동생. 어젯밤 다리를 다쳐 별장으로 실려 왔어요'],
-  '가드':['20대 후반 · 남','할아버지 때부터 3대째 마을을 지켜온 호수 경비대원. 호숫가에 혼자 살아서인지 조용하고 말수가 적어요']
+  '파파':['남성 / 40대 중반','호숫가 별장에 사는 자산가.<br>사랑하는 딸 도터와 함께 살고 있다.<br>조기 은퇴한 뒤 약 두 달 전부터 별장에서 지내고 있다.<br>유유자적한 나날이다.'],
+  '도터':['여성 / 10대 중반','호숫가 별장에 사는 소녀.<br>아빠인 파파와 함께 살고 있다.<br>약 두 달 전에 별장으로 이사 왔다.<br>파파에게 홈스쿨링을 받고 있으며, 마을 학교에는 다니지 않는다.'],
+  '엘리트':['남성 / 30대 중반','눈매가 날카로운 남자.<br>고급 양복을 멋스럽게 입고 있다.<br>파파에게 거만하게 말한다.<br>정체가 뭘까……?'],
+  '메이드':['여성 / 20대 초반','별장의 하인. 파파와 도터를 모시고 있다.<br>청소와 빨래를 부지런히 해내는 깔끔쟁이.<br>도터의 교육 담당을 자처하고 있다.<br>쿡의 언니.'],
+  '쿡':['여성 / 20대 초반','별장의 하인. 파파와 도터를 모시고 있다.<br>매 식사 준비에 솜씨를 발휘한다.<br>요리 실력은 초일류.<br>메이드의 여동생.'],
+  '보이':['남성 / 10대 중반','근처에 있는 시골 마을, 그레프스크에 살고 있는 개구쟁이 소년.<br>「좀비가 나타났다!」고 소란을 피우고 있다.<br>리틀걸의 오빠.'],
+  '리틀걸':['여성 / 10대 초반','근처에 있는 시골 마을, 그레프스크에 살고 있는 얌전한 소녀.<br>어젯밤 다리에 부상을 입고 별장으로 실려 왔다.<br>보이의 여동생.'],
+  '가드':['남성 / 20대 후반','할아버지 대부터 삼대에 걸쳐 마을과 호수를 지켜온 호수 경비대원.<br>호숫가에서 혼자 살고 있기 때문인지 조용하고 말수가 적다.']
 };
 let claims={}, claimBusy=false, claimArmed=null;
 const claimMap=votes=>{const m={};for(const v of votes||[]){const c=/^캐릭터:(.+)$/.exec(v.game);if(c&&!m[c[1]])m[c[1]]=v.name}return m};
@@ -599,7 +602,7 @@ function renderClaims(){
     const right=w?`<span class="who">${esc(w)}</span>${closed?'':`<button class="mini x${claimArmed===c?' armed':''}" type="button" data-undo="${c}" aria-label="${c} 선점 취소">${claimArmed===c?'정말 취소':'취소'}</button>`}`
       :closed?'<span class="open">랜덤 배부 예정 🎲</span>'
       :`<input type="text" data-c="${c}" maxlength="20" placeholder="내 이름 쓰기" aria-label="${c} 맡을 사람 이름" value="${esc(typed[c]||'')}"${loaded?'':' disabled'}><button class="btn" type="button" data-claim="${c}"${loaded&&!claimBusy?'':' disabled'}>선점</button>`;
-    return `<li class="${w?'taken':''}" style="--c:${col}"><span class="cn">${c}</span>${right}<p class="cd"><b>${CDESC[c][0]}</b> ${CDESC[c][1]}</p></li>`;
+    return `<li class="${w?'taken':''}" style="--c:${col}"><span class="cn">${c}</span>${right}<p class="cd"><b>${CDESC[c][0]}</b><br>${CDESC[c][1]}</p></li>`;
   }).join('');
 }
 window.renderPicks=votes=>{if(votes)claims=claimMap(votes);renderClaims()};
